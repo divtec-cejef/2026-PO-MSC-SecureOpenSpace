@@ -9,8 +9,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@mdi/font": "^7.4.47",
     "html5-qrcode": "^2.3.8",
-    "vue": "^3.5.40"
+    "vue": "^3.5.40",
+    "vuetify": "^4.1.10"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.8",
