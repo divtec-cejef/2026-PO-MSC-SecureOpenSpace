@@ -61,6 +61,7 @@ button.text-white-text-center-score:hover {
 button.text-white-text-center-credits {
   margin-bottom: 15px;
 }
+
 button.text-white-text-center-credits:hover {
   background: #ffffff;
   color: black;
