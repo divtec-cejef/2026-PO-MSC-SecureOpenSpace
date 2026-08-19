@@ -1,8 +1,18 @@
 <script setup>
+import {ref} from 'vue'
 import imgTest from '../img/imgTest.jpg'
+import Timer from '../components/timer.vue'
+
+const timerRef = ref(null)
+
+function jouer() {
+  timerRef.value?.demarrer()
+}
 </script>
 
 <template>
+
+  <Timer ref="timerRef"/>
 
   <v-img
       :src="imgTest"
@@ -10,13 +20,13 @@ import imgTest from '../img/imgTest.jpg'
       cover
   >
     <h1 class="titre">
-      <button class="titre">
+      <button class="titre" @click="jouer">
         Secure Open Space
       </button>
     </h1>
 
     <div class="d-flex flex-column fill-height align-center justify-content">
-      <button class="text-white-text-center-jouer">
+      <button class="text-white-text-center-jouer" @click="jouer">
         Jouer
       </button>
 
@@ -34,11 +44,10 @@ import imgTest from '../img/imgTest.jpg'
 </template>
 
 <style scoped>
-
 h1 button.titre {
   text-align: center;
   color: white;
-  background-color: rgba(0,0,0,0.7);
+  background-color: rgba(0, 0, 0, 0.7);
   display: inline-block;
   padding: 30px 30px;
   border-radius: 5px;
