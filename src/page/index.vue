@@ -10,10 +10,12 @@ import imgTest from '../img/imgTest.jpg'
       cover
   >
     <h1 class="titre">
-      <button class="titre">Secure Open Space</button>
+      <button class="titre">
+        Secure Open Space
+      </button>
     </h1>
 
-    <div class="d-flex flex-column fill-height align-center justify-center">
+    <div class="d-flex flex-column fill-height align-center justify-content">
       <button class="text-white-text-center-jouer">
         Jouer
       </button>
@@ -32,6 +34,7 @@ import imgTest from '../img/imgTest.jpg'
 </template>
 
 <style scoped>
+
 h1 button.titre {
   text-align: center;
   color: white;
@@ -39,7 +42,7 @@ h1 button.titre {
   display: inline-block;
   padding: 30px 30px;
   border-radius: 5px;
-  margin: 20px auto 0;
+  margin: 50px auto 0;
 }
 
 button {
@@ -55,7 +58,8 @@ button {
 }
 
 button.text-white-text-center-jouer {
-  margin-bottom: 15px;
+  margin-bottom: 25px;
+  margin-top: 100px;
 }
 
 button.text-white-text-center-jouer:hover {
@@ -64,7 +68,7 @@ button.text-white-text-center-jouer:hover {
 }
 
 button.text-white-text-center-score {
-  margin-bottom: 15px;
+  margin-bottom: 25px;
 }
 
 button.text-white-text-center-score:hover {
@@ -73,7 +77,7 @@ button.text-white-text-center-score:hover {
 }
 
 button.text-white-text-center-credits {
-  margin-bottom: 15px;
+  margin-bottom: 25px;
 }
 
 button.text-white-text-center-credits:hover {
