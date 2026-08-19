@@ -9,6 +9,10 @@ import imgTest from '../img/imgTest.jpg'
       height="400"
       cover
   >
+    <h1 class="titre">
+      <button class="titre">Secure Open Space</button>
+    </h1>
+
     <div class="d-flex flex-column fill-height align-center justify-center">
       <button class="text-white-text-center-jouer">
         Jouer
@@ -28,6 +32,16 @@ import imgTest from '../img/imgTest.jpg'
 </template>
 
 <style scoped>
+h1 button.titre {
+  text-align: center;
+  color: white;
+  background-color: rgba(0,0,0,0.7);
+  display: inline-block;
+  padding: 30px 30px;
+  border-radius: 5px;
+  margin: 20px auto 0;
+}
+
 button {
   font-size: 50px;
   text-align: center;
