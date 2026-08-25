@@ -9,6 +9,9 @@
       <strong>Dernier UID reçu :</strong> {{ lastUid }}
     </div>
 
+    <!-- Composant enfant : affiche les infos de la carte à partir de l'UID -->
+    <analyseCarte :uid="lastUid" />
+
     <div v-if="history.length" class="history">
       <h3>Historique</h3>
       <ul>
@@ -20,6 +23,7 @@
 
 <script setup>
 import { ref, onBeforeUnmount } from 'vue'
+import AnalyseCarte from "./analyseCarte.vue";
 
 const connected = ref(false)
 const lastUid = ref('')
@@ -57,7 +61,8 @@ async function readLoop() {
 
     buffer += value
     if (buffer.includes('\n')) {
-      const uid = buffer
+      // Faire en sorte que l'UID corresponde exactement aux clés de la base de cartes.
+      const uid = buffer.replace(/[\r\n]/g, '')
       if (uid) {
         console.log('UID reçu :', uid)
         lastUid.value = uid
