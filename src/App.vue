@@ -1,7 +1,7 @@
 <script setup>
-import HelloWorld from './page/index.vue'
+
 </script>
 
 <template>
-  <HelloWorld />
+  <router-view />
 </template>
