@@ -2,9 +2,9 @@
   <div class="defendre-carte">
     <h3>Défi Attaque / Défense</h3>
 
-<!--    <p v-if="started" class="debug">-->
-<!--      Debug — reçu : "{{ uid }}" | attendu : "{{ attack?.correctUid }}"-->
-<!--    </p>-->
+    <p v-if="started" class="debug">
+      Debug — reçu : "{{ uid }}" | attendu : "{{ attack?.correctUid }}"
+    </p>
 
     <button v-if="!started" @click="startChallenge">Commencer le défi</button>
 
@@ -36,6 +36,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import cards from '../JSON/CarteInfo.json'
 
 // L'UID vient du parent (RfidReader.vue), qui est SEUL à se connecter à l'Arduino.
 // Ce composant ne se connecte jamais lui-même au port série.
@@ -46,23 +47,15 @@ const props = defineProps({
   }
 })
 
-// --- Base de données des attaques ---------------------------
-// Chaque attaque a un UID correct (celui de la carte de défense associée)
-// et un indice qui s'affiche après 2 mauvais scans.
-const attacksDatabase = [
-  {
-    name: 'Fishing',
-    info: 'Attaque principalement centrée sur les mails frauduleux.',
-    correctUid: '864976f7',
-    hint: "Cherche la carte qui parle de mails malveillants."
-  },
-  {
-    name: 'DDoS',
-    info: "Envoi massif de requêtes sans interruption pour perturber le trafic.",
-    correctUid: '43f1583',
-    hint: "Cherche la carte liée à la limitation de requêtes."
-  }
-]
+// --- Liste des attaques, construite depuis cards.json ---------------------------
+// Chaque entrée de cards.json devient une "attaque" possible :
+// correctUid = la clé (UID de la carte), name = counters, info + hint repris tels quels.
+const attacksDatabase = Object.entries(cards).map(([uid, card]) => ({
+  name: card.counters,
+  info: card.info,
+  hint: card.hint,
+  correctUid: uid
+}))
 
 // --- État du défi ---
 const started = ref(false)
@@ -101,7 +94,6 @@ watch(() => props.uid, (newUid) => {
     wrongAttempts.value++
   }
 })
-console.log("Défense de carte est chargé.")
 </script>
 
 <style scoped>
