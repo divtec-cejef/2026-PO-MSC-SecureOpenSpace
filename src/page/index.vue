@@ -1,7 +1,6 @@
 <script setup>
 import imgTest from '../img/imgTest.jpg'
 
-console.log("c'est bien arrivé !")
 </script>
 
 <template>
