@@ -9,8 +9,9 @@
       <strong>Dernier UID reçu :</strong> {{ lastUid }}
     </div>
 
-    <!-- Composant enfant : affiche les infos de la carte à partir de l'UID -->
+    <!-- Les composants enfants -->
     <analyseCarte :uid="lastUid" />
+    <DefendreCarte :uid="lastUid" />
 
     <div v-if="history.length" class="history">
       <h3>Historique</h3>
@@ -24,6 +25,7 @@
 <script setup>
 import { ref, onBeforeUnmount } from 'vue'
 import AnalyseCarte from "./analyseCarte.vue";
+import DefendreCarte from "./défendreCarte.vue"
 
 const connected = ref(false)
 const lastUid = ref('')
@@ -83,6 +85,7 @@ onBeforeUnmount(async () => {
     await port.close().catch(() => {})
   }
 })
+console.log("RFID reader est chargé. (besoin de analyse de Carte et Défense de carte pour bien fonctionner)")
 </script>
 
 <style scoped>

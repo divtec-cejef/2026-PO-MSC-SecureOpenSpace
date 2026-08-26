@@ -38,6 +38,7 @@ const cardsDatabase = {
 }
 
 const card = computed(() => cardsDatabase[props.uid] || null)
+console.log("Analyse de carte est chargé.")
 </script>
 
 <style scoped>
