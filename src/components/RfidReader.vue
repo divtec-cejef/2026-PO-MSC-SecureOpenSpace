@@ -10,9 +10,17 @@
     </div>
 
     <!-- Les composants enfants -->
-    <analyseCarte :uid="lastUid" />
-    <DefendreCarte :uid="lastUid" />
+    <div v-if="lastUid && !mode" class="mode-buttons">
+      <button @click="mode = 'info'">Info</button>
+      <button @click="mode = 'defendre'">Défendre</button>
+    </div>
 
+    <div v-if="mode === 'info'">
+      <analyseCarte :uid="lastUid" />
+    </div>
+    <div v-else-if="mode === 'defendre'">
+      <DefendreCarte :uid="lastUid" />
+    </div>
     <div v-if="history.length" class="history">
       <h3>Historique</h3>
       <ul>
@@ -30,6 +38,10 @@ import DefendreCarte from "./défendreCarte.vue"
 const connected = ref(false)
 const lastUid = ref('')
 const history = ref([])
+
+// Détermine quel composant afficher : 'info' ou 'defendre'
+// manque le code pour analyser le problème actuel
+const mode = ref('')
 
 let port = null
 let reader = null
@@ -69,6 +81,7 @@ async function readLoop() {
         console.log('UID reçu :', uid)
         lastUid.value = uid
         history.value.unshift(uid)
+        mode.value = '' // réinitialise le choix à CHAQUE scan, même si même UID qu'avant
       }
       buffer = ''
     }
@@ -120,6 +133,13 @@ button:hover {
   background: #eafbea;
   border: 1px solid #b6e6b6;
   border-radius: 6px;
+}
+
+.mode-buttons {
+  margin-top: 1rem;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
 }
 
 .history {
