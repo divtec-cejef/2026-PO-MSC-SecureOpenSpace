@@ -2,9 +2,9 @@
   <div class="defendre-carte">
     <h3>Défi Attaque / Défense</h3>
 
-    <p v-if="started" class="debug">
-      Debug — reçu : "{{ uid }}" | attendu : "{{ attack?.correctUid }}"
-    </p>
+<!--    <p v-if="started" class="debug">-->
+<!--      Debug — reçu : "{{ uid }}" | attendu : "{{ attack?.correctUid }}"-->
+<!--    </p>-->
 
     <button v-if="!started" @click="startChallenge">Commencer le défi</button>
 
@@ -58,13 +58,42 @@ const attacksDatabase = Object.entries(cards).map(([uid, card]) => ({
 }))
 
 // --- État du défi ---
-const started = ref(false)
-const attack = ref(null)
-const wrongAttempts = ref(0)
+// Sauvegardé en sessionStorage pour que l'attaque en cours "survive"
+// au démontage du composant (quand on bascule Info <-> Défendre).
+const STORAGE_KEY = 'defendre-carte-state'
+
+function loadSavedState() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
+function saveState() {
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+    started: started.value,
+    attack: attack.value,
+    wrongAttempts: wrongAttempts.value
+  }))
+}
+
+// Oublie l'état sauvegardé : au prochain montage du composant, le défi
+// repartira de zéro (bouton "Commencer le défi" affiché), plus de mémoire de l'attaque.
+function forgetState() {
+  sessionStorage.removeItem(STORAGE_KEY)
+}
+
+const saved = loadSavedState()
+
+const started = ref(saved?.started ?? false)
+const attack = ref(saved?.attack ?? null)
+const wrongAttempts = ref(saved?.wrongAttempts ?? 0)
 
 function startChallenge() {
   started.value = true
-  pickNewAttack()
+  pickNewAttack() // pickNewAttack() appelle déjà saveState()
 }
 
 function pickNewAttack() {
@@ -78,6 +107,7 @@ function pickNewAttack() {
   }
   attack.value = next
   wrongAttempts.value = 0
+  saveState()
 }
 
 const isCorrect = computed(() => {
@@ -90,8 +120,12 @@ const correctCardName = computed(() => attack.value?.name || '')
 watch(() => props.uid, (newUid) => {
   if (!started.value || !newUid || !attack.value) return
 
-  if (newUid !== attack.value.correctUid) {
+  if (newUid === attack.value.correctUid) {
+    // Attaque réussie : on oublie l'état, le prochain défi repartira de zéro.
+    forgetState()
+  } else {
     wrongAttempts.value++
+    saveState()
   }
 })
 </script>
