@@ -1,7 +1,13 @@
 <script setup>
+import {ref} from 'vue'
 import { useRouter } from 'vue-router'
 import imgTest from '../img/imgTest.jpg'
+import Timer from '../components/timer.vue'
 
+const timerRef = ref(null)
+
+function jouer() {
+  timerRef.value?.demarrer()
 const router = useRouter()
 
 const emit = defineEmits(['jouer'])
@@ -18,6 +24,8 @@ function jouer() {
 </script>
 
 <template>
+
+  <Timer ref="timerRef"/>
 
   <v-img
       :src="imgTest"
