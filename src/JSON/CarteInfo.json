@@ -1,0 +1,14 @@
+{
+  "864976f7": {
+    "name": "Prévention contre les mails malveillants",
+    "counters": "Fishing",
+    "info": "Cette carte permet de contrer l'attaque Fishing. Cette attaque est principalement centrée sur les mails.",
+    "hint": "Cherche la carte qui parle de mails malveillants."
+  },
+  "43f1583": {
+    "name": "Limitation de requêtes",
+    "counters": "DDoS",
+    "info": "Cette carte permet de contrer l'attaque DDoS. Cette attaque envoie des requêtes sans interruption, ce qui peut perturber le trafic.",
+    "hint": "Cherche la carte liée à la limitation de requêtes."
+  }
+}
