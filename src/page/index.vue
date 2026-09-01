@@ -1,6 +1,20 @@
 <script setup>
+import { useRouter } from 'vue-router'
 import imgTest from '../img/imgTest.jpg'
 
+const router = useRouter()
+
+const emit = defineEmits(['jouer'])
+
+function jouer() {
+  console.log('Bouton Jouer cliqué')
+
+  // Demande à App.vue de démarrer le timer
+  emit('jouer')
+
+  // Ensuite on va sur la page testTuto
+  router.push('/testTuto')
+}
 </script>
 
 <template>
@@ -11,13 +25,13 @@ import imgTest from '../img/imgTest.jpg'
       cover
   >
     <h1 class="titre">
-      <button class="titre">
+      <button class="titre" @click="jouer">
         Secure Open Space
       </button>
     </h1>
 
     <div class="d-flex flex-column fill-height align-center justify-content">
-      <button class="text-white-text-center-jouer">
+      <button class="text-white-text-center-jouer" @click="jouer">
         Jouer
       </button>
 
@@ -35,11 +49,10 @@ import imgTest from '../img/imgTest.jpg'
 </template>
 
 <style scoped>
-
 h1 button.titre {
   text-align: center;
   color: white;
-  background-color: rgba(0,0,0,0.7);
+  background-color: rgba(0, 0, 0, 0.7);
   display: inline-block;
   padding: 30px 30px;
   border-radius: 5px;
