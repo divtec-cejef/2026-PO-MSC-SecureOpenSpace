@@ -1,26 +1,36 @@
 <script setup>
 import {ref} from 'vue'
-import { useRouter } from 'vue-router'
+import {useRouter} from 'vue-router'
 import imgTest from '../img/imgTest.jpg'
 import Timer from '../components/timer.vue'
 
 const timerRef = ref(null)
 
 function jouer() {
-  timerRef.value?.demarrer()
-const router = useRouter()
-
-const emit = defineEmits(['jouer'])
-
-function jouer() {
   console.log('Bouton Jouer cliqué')
 
-  // Demande à App.vue de démarrer le timer
+  // Démarre le timer local (composant Timer de cette page)
+  timerRef.value?.demarrer()
+
+  // Demande à App.vue de démarrer son propre timer, si besoin
   emit('jouer')
 
   // Ensuite on va sur la page testTuto
   router.push('/testTuto')
 }
+const router = useRouter()
+
+const emit = defineEmits(['jouer'])
+
+// function jouer() {
+//   console.log('Bouton Jouer cliqué')
+//
+//   // Demande à App.vue de démarrer le timer
+//   emit('jouer')
+//
+//   // Ensuite on va sur la page testTuto
+//   router.push('/testTuto')
+//}
 </script>
 
 <template>
