@@ -7,7 +7,7 @@
   </div>
 
   <div v-else-if="uid" class="card-info card-info--unknown">
-    <p>Carte non reconnue (UID : {{ uid }})</p>
+    <p>Carte non reconnue (ID : {{ uid }})</p>
   </div>
 </template>
 

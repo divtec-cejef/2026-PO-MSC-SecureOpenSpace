@@ -2,10 +2,6 @@
   <div class="defendre-carte">
     <h3>Défi Attaque / Défense</h3>
 
-<!--    <p v-if="started" class="debug">-->
-<!--      Debug — reçu : "{{ uid }}" | attendu : "{{ attack?.correctUid }}"-->
-<!--    </p>-->
-
     <button v-if="!started" @click="startChallenge">Commencer le défi</button>
 
     <template v-if="started">
@@ -145,12 +141,6 @@ watch(() => props.uid, (newUid) => {
 .defendre-carte h3 {
   margin-top: 0;
   text-align: center;
-}
-
-.debug {
-  font-size: 0.8rem;
-  color: gray;
-  font-family: monospace;
 }
 
 button {
