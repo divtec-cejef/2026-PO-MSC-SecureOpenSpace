@@ -5,14 +5,12 @@ import imgTest from '../img/imgTest.jpg'
 import Timer from '../components/timer.vue'
 
 const timerRef = ref(null)
-
-function jouer() {
-  timerRef.value?.demarrer()
 const router = useRouter()
-
 const emit = defineEmits(['jouer'])
 
 function jouer() {
+  timerRef.value?.demarrer()
+
   console.log('Bouton Jouer cliqué')
 
   // Demande à App.vue de démarrer le timer
