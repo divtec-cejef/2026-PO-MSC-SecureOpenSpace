@@ -6,27 +6,27 @@
     <p v-else class="status">✅ Connecté, en attente d'un scan RFID...</p>
 
     <div v-if="lastUid" class="result">
-      <strong>Dernier UID reçu :</strong> {{ lastUid }}
+      <strong>Dernière carte reçue :</strong> {{ cardName }}
     </div>
 
     <!-- Les composants enfants -->
-    <analyseCarte :uid="lastUid" />
+    <AnalyseCarte :uid="lastUid" />
     <DefendreCarte :uid="lastUid" />
 
     <div v-if="history.length" class="history">
       <h3>Historique</h3>
       <ul>
-        <li v-for="(uid, index) in history" :key="index">{{ uid }}</li>
+        <li v-for="(uid, index) in history" :key="index">ID : {{ uid }}</li>
       </ul>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onBeforeUnmount } from 'vue'
+import { ref, computed, onBeforeUnmount } from 'vue'
 import AnalyseCarte from "./analyseCarte.vue";
 import DefendreCarte from "./défendreCarte.vue"
-
+import cards from '../JSON/CarteInfo.json'
 const connected = ref(false)
 const lastUid = ref('')
 const history = ref([])
@@ -34,8 +34,15 @@ const history = ref([])
 let port = null
 let reader = null
 let keepReading = true
-
-// connexion à l'arduino
+// --- Résolution UID -> nom lisible, à partir de CarteInfo.json ---
+function resolveName(uid) {
+  if (!uid) return ''
+  const card = cards[uid]
+  if (!card) return `Carte inconnue`
+  return card.name ?? card.nom ?? card.label ?? uid
+}
+const cardName = computed(() => resolveName(lastUid.value))
+// --- Connexion à l'Arduino ---
 async function connectArduino() {
   try {
     // Doit être déclenché par un clic utilisateur
@@ -63,7 +70,7 @@ async function readLoop() {
 
     buffer += value
     if (buffer.includes('\n')) {
-      // Faire en sorte que l'UID corresponde exactement aux clés de la base de cartes.
+      // L'UID doit correspondre exactement aux clés de CarteInfo.json
       const uid = buffer.replace(/[\r\n]/g, '')
       if (uid) {
         console.log('UID reçu :', uid)
