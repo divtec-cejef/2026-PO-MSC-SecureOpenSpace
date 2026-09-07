@@ -2,9 +2,9 @@
   <div class="defendre-carte">
     <h3>Défi Attaque / Défense</h3>
 
-<!--    <p v-if="started" class="debug">-->
-<!--      Debug — reçu : "{{ uid }}" | attendu : "{{ attack?.correctUid }}"-->
-<!--    </p>-->
+    <p v-if="started" class="debug">
+      Debug — scanPulse : "{{ scanPulse }}" | pris en compte : "{{ currentScanUid }}" | attendu : "{{ attack?.correctUid }}"
+    </p>
 
     <button v-if="!started" @click="startChallenge">Commencer le défi</button>
 
@@ -16,8 +16,8 @@
         <button class="new-attack-btn" @click="pickNewAttack">Nouvelle attaque</button>
       </div>
 
-      <!-- Résultat du scan -->
-      <div v-if="uid && attack" class="result">
+      <!-- Résultat du scan (seulement pour un vrai nouveau scan, pas la carte déjà présente avant) -->
+      <div v-if="currentScanUid && attack" class="result">
         <p v-if="isCorrect" class="result--success">
           ✅ Bonne défense ! Carte "{{ correctCardName }}" validée.
         </p>
@@ -42,6 +42,10 @@ import cards from '../JSON/CarteInfo.json'
 // Ce composant ne se connecte jamais lui-même au port série.
 const props = defineProps({
   uid: {
+    type: String,
+    default: ''
+  },
+  scanPulse: {
     type: String,
     default: ''
   }
@@ -75,7 +79,8 @@ function saveState() {
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
     started: started.value,
     attack: attack.value,
-    wrongAttempts: wrongAttempts.value
+    wrongAttempts: wrongAttempts.value,
+    currentScanUid: currentScanUid.value
   }))
 }
 
@@ -90,6 +95,9 @@ const saved = loadSavedState()
 const started = ref(saved?.started ?? false)
 const attack = ref(saved?.attack ?? null)
 const wrongAttempts = ref(saved?.wrongAttempts ?? 0)
+
+// Dernier uid pris en compte comme "nouvelle lecture" pour l'attaque en cours
+const currentScanUid = ref(saved?.currentScanUid ?? '')
 
 function startChallenge() {
   started.value = true
@@ -107,18 +115,28 @@ function pickNewAttack() {
   }
   attack.value = next
   wrongAttempts.value = 0
+  currentScanUid.value = ''
   saveState()
 }
 
-const isCorrect = computed(() => {
-  if (!attack.value || !props.uid) return false
-  return props.uid === attack.value.correctUid
-})
+// --- Fonction unique : la bonne carte a-t-elle été lue ? ---
+function isCorrectRead() {
+  if (!attack.value || !currentScanUid.value) return false
+  return currentScanUid.value === attack.value.correctUid
+}
+
+const isCorrect = computed(() => isCorrectRead())
 
 const correctCardName = computed(() => attack.value?.name || '')
 
-watch(() => props.uid, (newUid) => {
-  if (!started.value || !newUid || !attack.value) return
+// scanPulse ne contient une valeur QUE le temps d'un vrai scan (il se vide
+// juste après, côté RfidReader.vue). Donc chaque valeur non-vide reçue ici
+// est garantie être un nouvel événement de scan, même pour la même carte.
+watch(() => props.scanPulse, (newUid) => {
+  if (!newUid) return // c'est le moment où ça se vide, on ignore
+  if (!started.value || !attack.value) return
+
+  currentScanUid.value = newUid
 
   if (newUid === attack.value.correctUid) {
     // Attaque réussie : on oublie l'état, le prochain défi repartira de zéro.
