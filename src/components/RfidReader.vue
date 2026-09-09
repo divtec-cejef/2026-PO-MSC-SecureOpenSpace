@@ -10,8 +10,8 @@
     </div>
 
     <!-- Les composants enfants -->
-    <AnalyseCarte :uid="lastUid" />
-    <DefendreCarte :uid="lastUid" />
+    <AnalyseCarte :uid="lastUid" @jouer="handleJouer" />
+    <DefendreCarte :uid="lastUid" :play-trigger="playTrigger" />
 
     <div v-if="history.length" class="history">
       <h3>Historique</h3>
@@ -32,6 +32,14 @@ const connected = ref(false)
 const lastUid = ref('')
 const history = ref([])
 
+// Incrémenté à chaque clic sur "Jouer la carte" dans AnalyseCarte.
+// DefendreCarte l'observe pour savoir quand vérifier la défense.
+const playTrigger = ref(0)
+
+function handleJouer() {
+  playTrigger.value++
+}
+
 let port = null
 let reader = null
 let keepReading = true
@@ -48,9 +56,8 @@ const cardName = computed(() => resolveName(lastUid.value))
 // --- Connexion à l'Arduino ---
 async function connectArduino() {
   try {
-    // Doit être déclenché par un clic utilisateur
     port = await navigator.serial.requestPort()
-    await port.open({ baudRate: 9600 }) // doit matcher Serial.begin() côté Arduino
+    await port.open({ baudRate: 9600 })
 
     connected.value = true
     readLoop()
@@ -73,7 +80,6 @@ async function readLoop() {
 
     buffer += value
     if (buffer.includes('\n')) {
-      // L'UID doit correspondre exactement aux clés de CarteInfo.json
       const uid = buffer.replace(/[\r\n]/g, '')
       if (uid) {
         console.log('UID reçu :', uid)
@@ -85,7 +91,6 @@ async function readLoop() {
   }
 }
 
-// --- Déconnexion propre à la fermeture du composant ---
 onBeforeUnmount(async () => {
   keepReading = false
   if (reader) {
