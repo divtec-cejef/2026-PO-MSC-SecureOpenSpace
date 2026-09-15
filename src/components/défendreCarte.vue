@@ -2,6 +2,10 @@
   <div class="defendre-carte">
     <h3>Défi Attaque / Défense</h3>
 
+    <p v-if="started" class="debug">
+      Debug — scanPulse : "{{ scanPulse }}" | pris en compte : "{{ currentScanUid }}" | attendu : "{{ attack?.correctUid }}"
+    </p>
+
     <button v-if="!started" @click="startChallenge">Commencer le défi</button>
 
     <template v-if="started">
@@ -12,9 +16,9 @@
         <button class="new-attack-btn" @click="pickNewAttack">Nouvelle attaque</button>
       </div>
 
-      <!-- Résultat, affiché seulement après avoir cliqué "Jouer la carte" -->
-      <div v-if="played" class="result">
-        <p v-if="resultCorrect" class="result--success">
+      <!-- Résultat du scan (seulement pour un vrai nouveau scan, pas la carte déjà présente avant) -->
+      <div v-if="currentScanUid && attack" class="result">
+        <p v-if="isCorrect" class="result--success">
           ✅ Bonne défense ! Carte "{{ correctCardName }}" validée.
         </p>
         <p v-else class="result--error">
@@ -23,7 +27,7 @@
       </div>
 
       <!-- Indice après 2 mauvais scans -->
-      <div v-if="wrongAttempts >= 2 && !resultCorrect" class="hint">
+      <div v-if="wrongAttempts >= 2 && !isCorrect" class="hint">
         💡 Indice : {{ attack.hint }}
       </div>
     </template>
@@ -31,24 +35,37 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import cards from '../JSON/CarteInfo.json'
 
 // L'UID vient du parent (RfidReader.vue), qui est SEUL à se connecter à l'Arduino.
-// playTrigger est incrémenté par le parent quand l'utilisateur clique
-// sur "Jouer la carte" dans analyseCarte.vue.
+// Ce composant ne se connecte jamais lui-même au port série.
 const props = defineProps({
   uid: {
     type: String,
     default: ''
   },
-  playTrigger: {
+  scanPulse: {
+    type: String,
+    default: ''
+  },
+  wrongAttempts: {
     type: Number,
     default: 0
+  },
+  // Si true, lance directement un défi au montage du composant (pas besoin
+  // de cliquer sur "Commencer le défi").
+  autoStart: {
+    type: Boolean,
+    default: false
   }
 })
 
+const emit = defineEmits(['update:wrongAttempts'])
+
 // --- Liste des attaques, construite depuis cards.json ---------------------------
+// Chaque entrée de cards.json devient une "attaque" possible :
+// correctUid = la clé (UID de la carte), name = counters, info + hint repris tels quels.
 const attacksDatabase = Object.entries(cards).map(([uid, card]) => ({
   name: card.counters,
   info: card.info,
@@ -56,7 +73,9 @@ const attacksDatabase = Object.entries(cards).map(([uid, card]) => ({
   correctUid: uid
 }))
 
-// --- État du défi (persisté en sessionStorage) ---
+// --- État du défi ---
+// Sauvegardé en sessionStorage pour que l'attaque en cours "survive"
+// au démontage du composant (quand on bascule Info <-> Défendre).
 const STORAGE_KEY = 'defendre-carte-state'
 
 function loadSavedState() {
@@ -72,10 +91,12 @@ function saveState() {
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
     started: started.value,
     attack: attack.value,
-    wrongAttempts: wrongAttempts.value
+    currentScanUid: currentScanUid.value
   }))
 }
 
+// Oublie l'état sauvegardé : au prochain montage du composant, le défi
+// repartira de zéro (bouton "Commencer le défi" affiché), plus de mémoire de l'attaque.
 function forgetState() {
   sessionStorage.removeItem(STORAGE_KEY)
 }
@@ -84,16 +105,29 @@ const saved = loadSavedState()
 
 const started = ref(saved?.started ?? false)
 const attack = ref(saved?.attack ?? null)
-const wrongAttempts = ref(saved?.wrongAttempts ?? 0)
 
-// Résultat du dernier "Jouer la carte"
-const played = ref(false)
-const resultCorrect = ref(false)
+// wrongAttempts vient maintenant du parent (RfidReader.vue) via v-model.
+// Lire : props.wrongAttempts | Écrire : wrongAttempts.value = ... déclenche l'emit.
+const wrongAttempts = computed({
+  get: () => props.wrongAttempts,
+  set: (val) => emit('update:wrongAttempts', val)
+})
+
+// Dernier uid pris en compte comme "nouvelle lecture" pour l'attaque en cours
+const currentScanUid = ref(saved?.currentScanUid ?? '')
 
 function startChallenge() {
   started.value = true
-  pickNewAttack()
+  pickNewAttack() // pickNewAttack() appelle déjà saveState()
 }
+
+// Si autoStart est vrai et qu'aucun défi n'est déjà en cours (ex: repris via
+// sessionStorage), on lance directement une attaque au montage.
+onMounted(() => {
+  if (props.autoStart && !started.value) {
+    startChallenge()
+  }
+})
 
 function pickNewAttack() {
   let next = attack.value
@@ -106,23 +140,33 @@ function pickNewAttack() {
   }
   attack.value = next
   wrongAttempts.value = 0
-  played.value = false
+  currentScanUid.value = ''
   saveState()
 }
 
+// --- Fonction unique : la bonne carte a-t-elle été lue ? ---
+function isCorrectRead() {
+  if (!attack.value || !currentScanUid.value) return false
+  return currentScanUid.value === attack.value.correctUid
+}
+
+const isCorrect = computed(() => isCorrectRead())
+
 const correctCardName = computed(() => attack.value?.name || '')
 
-// --- Déclenché uniquement quand on clique "Jouer la carte" ---
-watch(() => props.playTrigger, () => {
-  if (!started.value || !props.uid || !attack.value) return
+// scanPulse ne contient une valeur QUE le temps d'un vrai scan (il se vide
+// juste après, côté RfidReader.vue). Donc chaque valeur non-vide reçue ici
+// est garantie être un nouvel événement de scan, même pour la même carte.
+watch(() => props.scanPulse, (newUid) => {
+  if (!newUid) return // c'est le moment où ça se vide, on ignore
+  if (!started.value || !attack.value) return
 
-  played.value = true
+  currentScanUid.value = newUid
 
-  if (props.uid === attack.value.correctUid) {
-    resultCorrect.value = true
+  if (newUid === attack.value.correctUid) {
+    // Attaque réussie : on oublie l'état, le prochain défi repartira de zéro.
     forgetState()
   } else {
-    resultCorrect.value = false
     wrongAttempts.value++
     saveState()
   }
@@ -144,6 +188,12 @@ watch(() => props.playTrigger, () => {
 .defendre-carte h3 {
   margin-top: 0;
   text-align: center;
+}
+
+.debug {
+  font-size: 0.8rem;
+  color: gray;
+  font-family: monospace;
 }
 
 button {
