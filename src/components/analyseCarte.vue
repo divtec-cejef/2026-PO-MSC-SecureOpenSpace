@@ -4,6 +4,47 @@
     <p><strong>Nom :</strong> {{ card.name }}</p>
     <p><strong>Contre l'attaque :</strong> {{ card.counters }}</p>
     <p><strong>Détail :</strong> {{ card.info }}</p>
+
+    <div class="card-actions">
+      <button class="play-btn" @click="$emit('jouer')">
+        🎮 Jouer la carte
+      </button>
+
+      <button class="detail-btn" @click="showModal = true">
+        📄 Détail de la carte
+      </button>
+    </div>
+
+    <!-- Modal qui s'ouvre par-dessus toute la page -->
+    <Teleport to="body">
+      <div v-if="showModal" class="modal-backdrop" @click.self="showModal = false">
+        <div class="modal-content">
+          <button class="modal-close" @click="showModal = false">✕</button>
+
+          <h3>{{ card.name }}</h3>
+          <p><strong>Contre l'attaque :</strong> {{ card.counters }}</p>
+          <p>{{ card.info }}</p>
+
+          <div v-if="extraDetail" class="modal-extra">
+            <p><strong>Principe :</strong> {{ extraDetail.principe }}</p>
+
+            <template v-if="extraDetail.protections">
+              <p><strong>Comment se protéger :</strong></p>
+              <ul>
+                <li v-for="(p, i) in extraDetail.protections" :key="i">{{ p }}</li>
+              </ul>
+            </template>
+
+            <template v-if="extraDetail.exemples">
+              <p><strong>Exemple(s) :</strong></p>
+              <ul>
+                <li v-for="(ex, i) in extraDetail.exemples" :key="i">{{ ex }}</li>
+              </ul>
+            </template>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 
   <div v-else-if="uid" class="card-info card-info--unknown">
@@ -12,8 +53,9 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, computed, toRef, watch } from 'vue'
 import cards from '../JSON/CarteInfo.json'
+import { detailsCarte } from './detailsCarte.js'
 
 const props = defineProps({
   uid: {
@@ -22,10 +64,22 @@ const props = defineProps({
   }
 })
 
+defineEmits(['jouer'])
+
 // --- Base de données des cartes de défense ---------------------------
-// Vient maintenant de cards.json, partagé avec DefendreCarte.vue.
+// Vient de CarteInfo.json, partagé avec défendreCarte.vue.
 // Clé = UID renvoyé par l'Arduino, au format EXACT reçu (ex: "864976f7").
 const card = computed(() => cards[props.uid] || null)
+
+const { extraDetail } = detailsCarte(card, toRef(props, 'uid'))
+
+// --- Gestion du modal ---
+const showModal = ref(false)
+
+// Ferme le modal si on scanne une nouvelle carte
+watch(() => props.uid, () => {
+  showModal.value = false
+})
 </script>
 
 <style scoped>
@@ -47,5 +101,89 @@ const card = computed(() => cards[props.uid] || null)
   background: #fdf3ea;
   border-color: #e6cfb6;
   text-align: center;
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.play-btn,
+.detail-btn {
+  flex: 1;
+  padding: 0.5rem 0.8rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: white;
+}
+
+.play-btn {
+  background: #4caf82;
+}
+
+.play-btn:hover {
+  background: #3d9a6d;
+}
+
+.detail-btn {
+  background: #4a7fb5;
+}
+
+.detail-btn:hover {
+  background: #3a6a9a;
+}
+
+/* --- Modal --- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modal-content {
+  position: relative;
+  background: white;
+  border-radius: 8px;
+  padding: 1.5rem;
+  max-width: 500px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  text-align: left;
+  font-family: sans-serif;
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: #666;
+}
+
+.modal-close:hover {
+  color: #000;
+}
+
+.modal-extra {
+  margin-top: 0.8rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed #b6d0e6;
+}
+
+.modal-extra ul {
+  margin: 0.3rem 0 0.6rem 1.2rem;
+  padding: 0;
 }
 </style>

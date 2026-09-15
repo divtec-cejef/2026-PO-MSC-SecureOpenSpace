@@ -12,9 +12,9 @@
         <button class="new-attack-btn" @click="pickNewAttack">Nouvelle attaque</button>
       </div>
 
-      <!-- Résultat du scan -->
-      <div v-if="uid && attack" class="result">
-        <p v-if="isCorrect" class="result--success">
+      <!-- Résultat, affiché seulement après avoir cliqué "Jouer la carte" -->
+      <div v-if="played" class="result">
+        <p v-if="resultCorrect" class="result--success">
           ✅ Bonne défense ! Carte "{{ correctCardName }}" validée.
         </p>
         <p v-else class="result--error">
@@ -23,7 +23,7 @@
       </div>
 
       <!-- Indice après 2 mauvais scans -->
-      <div v-if="wrongAttempts >= 2 && !isCorrect" class="hint">
+      <div v-if="wrongAttempts >= 2 && !resultCorrect" class="hint">
         💡 Indice : {{ attack.hint }}
       </div>
     </template>
@@ -35,17 +35,20 @@ import { ref, computed, watch } from 'vue'
 import cards from '../JSON/CarteInfo.json'
 
 // L'UID vient du parent (RfidReader.vue), qui est SEUL à se connecter à l'Arduino.
-// Ce composant ne se connecte jamais lui-même au port série.
+// playTrigger est incrémenté par le parent quand l'utilisateur clique
+// sur "Jouer la carte" dans analyseCarte.vue.
 const props = defineProps({
   uid: {
     type: String,
     default: ''
+  },
+  playTrigger: {
+    type: Number,
+    default: 0
   }
 })
 
 // --- Liste des attaques, construite depuis cards.json ---------------------------
-// Chaque entrée de cards.json devient une "attaque" possible :
-// correctUid = la clé (UID de la carte), name = counters, info + hint repris tels quels.
 const attacksDatabase = Object.entries(cards).map(([uid, card]) => ({
   name: card.counters,
   info: card.info,
@@ -53,9 +56,7 @@ const attacksDatabase = Object.entries(cards).map(([uid, card]) => ({
   correctUid: uid
 }))
 
-// --- État du défi ---
-// Sauvegardé en sessionStorage pour que l'attaque en cours "survive"
-// au démontage du composant (quand on bascule Info <-> Défendre).
+// --- État du défi (persisté en sessionStorage) ---
 const STORAGE_KEY = 'defendre-carte-state'
 
 function loadSavedState() {
@@ -75,8 +76,6 @@ function saveState() {
   }))
 }
 
-// Oublie l'état sauvegardé : au prochain montage du composant, le défi
-// repartira de zéro (bouton "Commencer le défi" affiché), plus de mémoire de l'attaque.
 function forgetState() {
   sessionStorage.removeItem(STORAGE_KEY)
 }
@@ -87,9 +86,13 @@ const started = ref(saved?.started ?? false)
 const attack = ref(saved?.attack ?? null)
 const wrongAttempts = ref(saved?.wrongAttempts ?? 0)
 
+// Résultat du dernier "Jouer la carte"
+const played = ref(false)
+const resultCorrect = ref(false)
+
 function startChallenge() {
   started.value = true
-  pickNewAttack() // pickNewAttack() appelle déjà saveState()
+  pickNewAttack()
 }
 
 function pickNewAttack() {
@@ -103,23 +106,23 @@ function pickNewAttack() {
   }
   attack.value = next
   wrongAttempts.value = 0
+  played.value = false
   saveState()
 }
 
-const isCorrect = computed(() => {
-  if (!attack.value || !props.uid) return false
-  return props.uid === attack.value.correctUid
-})
-
 const correctCardName = computed(() => attack.value?.name || '')
 
-watch(() => props.uid, (newUid) => {
-  if (!started.value || !newUid || !attack.value) return
+// --- Déclenché uniquement quand on clique "Jouer la carte" ---
+watch(() => props.playTrigger, () => {
+  if (!started.value || !props.uid || !attack.value) return
 
-  if (newUid === attack.value.correctUid) {
-    // Attaque réussie : on oublie l'état, le prochain défi repartira de zéro.
+  played.value = true
+
+  if (props.uid === attack.value.correctUid) {
+    resultCorrect.value = true
     forgetState()
   } else {
+    resultCorrect.value = false
     wrongAttempts.value++
     saveState()
   }
