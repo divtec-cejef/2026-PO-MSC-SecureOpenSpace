@@ -10,8 +10,9 @@
     </div>
 
     <!-- Les composants enfants -->
-    <AnalyseCarte :uid="lastUid" @jouer="handleJouer" />
-    <DefendreCarte :uid="lastUid" :play-trigger="playTrigger" />
+    <AnalyseCarte :uid="lastUid" />
+    <DefendreCarte :uid="lastUid" />
+    <code-bare-reader></code-bare-reader>
 
     <div v-if="history.length" class="history">
       <h3>Historique</h3>
@@ -27,6 +28,7 @@ import { ref, computed, onBeforeUnmount } from 'vue'
 import AnalyseCarte from "./analyseCarte.vue"
 import DefendreCarte from "./défendreCarte.vue"
 import cards from '../JSON/CarteInfo.json'
+import CodeBareReader from "./codeBareReader.vue";
 
 const connected = ref(false)
 const lastUid = ref('')
