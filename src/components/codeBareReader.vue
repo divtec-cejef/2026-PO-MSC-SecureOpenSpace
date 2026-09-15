@@ -1,38 +1,47 @@
 <template>
-  <v-text-field
-      ref="scanInput"
-      v-model="scannedCode"
-      label="Scanner un code-barres"
-      autofocus
-      @keydown.enter="handleScan"
-      @blur="refocus"
-  />
+  <div>
+    <!-- ton jeu ici, aucun champ visible nécessaire -->
+  </div>
 </template>
 
 <script setup>
-//TODO : tester la connectivité entre la douchette et le code
-import { ref, nextTick, onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 
-const scanInput = ref(null)
-const scannedCode = ref('')
+let buffer = ''
+let lastKeyTime = 0
+const SCAN_SPEED_THRESHOLD = 50 // ms entre chaque touche
 
-function handleScan() {
-  const code = scannedCode.value.trim()
-  if (code.length > 0) {
-    console.log('Code-barres scanné :', code)
-    // ta logique ici
+function handleGlobalKeydown(e) {
+  const now = Date.now()
+
+  if (now - lastKeyTime > SCAN_SPEED_THRESHOLD && buffer.length > 0) {
+    buffer = '' // reset si trop de temps passé (probablement pas un scan)
   }
-  scannedCode.value = ''
+  lastKeyTime = now
+
+  if (e.key === 'Enter') {
+    if (buffer.length > 0) {
+      handleScan(buffer)
+    }
+    buffer = ''
+    return
+  }
+
+  if (e.key.length === 1) {
+    buffer += e.key
+  }
 }
 
-// Garde le focus en permanence sur le champ, même si l'utilisateur clique ailleurs
-function refocus() {
-  nextTick(() => {
-    scanInput.value?.focus()
-  })
+function handleScan(code) {
+  console.log('Code-barres scanné :', code)
+  // ta logique ici
 }
 
 onMounted(() => {
-  scanInput.value?.focus()
+  window.addEventListener('keydown', handleGlobalKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleGlobalKeydown)
 })
 </script>
