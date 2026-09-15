@@ -1,7 +1,5 @@
 <template>
-  <div>
-    <!-- ton jeu ici, aucun champ visible nécessaire -->
-  </div>
+
 </template>
 
 <script setup>
