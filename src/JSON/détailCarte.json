@@ -1,0 +1,28 @@
+{
+  "Phishing": {
+    "principe": "Apprendre aux utilisateurs à reconnaître les messages frauduleux : faux e-mails, SMS, messages sur les réseaux sociaux ou faux sites web.",
+    "protections": [
+      "Vérifier l'adresse de l'expéditeur.",
+      "Ne pas cliquer immédiatement sur un lien reçu.",
+      "Vérifier l'URL du site.",
+      "Ne jamais communiquer ses mots de passe ou ses données sensibles par e-mail.",
+      "Se méfier des messages qui créent un sentiment d'urgence."
+    ],
+    "exemples": [
+      "SMS : « Votre colis ne peut pas être livré. Cliquez ici pour payer 2,99 CHF de frais de douane. » Le lien mène vers un faux site imitant un transporteur pour récupérer des infos bancaires.",
+      "E-mail : un faux message prétendant venir de votre banque signale une activité suspecte et demande de vous reconnecter immédiatement."
+    ]
+  },
+  "DDoS": {
+    "principe": "Limiter le nombre de requêtes qu'un utilisateur ou une adresse IP peut envoyer à un serveur pendant une période donnée, pour éviter la saturation.",
+    "protections": [
+      "Définir un quota de requêtes par IP (ex : 100 requêtes/minute).",
+      "Bloquer temporairement les requêtes excessives.",
+      "Autoriser la reprise après un certain délai."
+    ],
+    "exemples": [
+      "Un site de vente en ligne reçoit soudainement des millions de requêtes artificielles, rendant l'accès impossible ou très lent pour les vrais clients.",
+      "Dans le jeu : les joueurs légitimes accèdent au serveur, un botnet envoie des milliers de requêtes, et le rate limiting bloque une partie des requêtes excessives."
+    ]
+  }
+}
