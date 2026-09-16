@@ -7,11 +7,11 @@
 
     <div class="card-actions">
       <button class="play-btn" @click="$emit('jouer')">
-        🎮 Jouer la carte
+        🎮 Jouer la carte 🎮
       </button>
 
       <button class="detail-btn" @click="showModal = true">
-        📄 Détail de la carte
+        📄 Détail de la carte 📄
       </button>
     </div>
 
