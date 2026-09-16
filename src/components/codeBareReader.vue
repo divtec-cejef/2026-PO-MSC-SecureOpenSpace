@@ -4,10 +4,11 @@
 
 <script setup>
 import { onMounted, onUnmounted } from 'vue'
+import cards from '../JSON/CarteInfo.json'
 
 let buffer = ''
 let lastKeyTime = 0
-const SCAN_SPEED_THRESHOLD = 50 // ms entre chaque touche
+const SCAN_SPEED_THRESHOLD = 75 // ms entre chaque touche
 
 function handleGlobalKeydown(e) {
   const now = Date.now()
@@ -32,7 +33,14 @@ function handleGlobalKeydown(e) {
 
 function handleScan(code) {
   console.log('Code-barres scanné :', code)
-  // ta logique ici
+
+  const carte = cards[code]
+
+  if (carte) {
+    console.log('Carte trouvée :', carte)
+  } else {
+    console.warn('Aucune carte trouvée pour ce code :', code)
+  }
 }
 
 onMounted(() => {
