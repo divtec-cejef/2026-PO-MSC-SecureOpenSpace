@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import index from '../page/index.vue'
 import test from '../page/test.vue'
 import testTuto from '../page/test.vue'
+import Scoreboard from '../page/Scoreboard.vue'
 
 const router = createRouter({
     history: createWebHistory(),
@@ -15,8 +16,9 @@ const router = createRouter({
             component: test
         },
         {
-            path: '/testTuto',
-            component: testTuto
+            path: '/scoreboard',
+            alias: ['/Scorboard', '/scorboard', '/Scoreboard'],
+            component: Scoreboard
         }
     ]
 })
