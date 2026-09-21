@@ -50,6 +50,10 @@
   <div v-else-if="uid" class="card-info card-info--unknown">
     <p>Carte non reconnue (ID : {{ uid }})</p>
   </div>
+
+  <p v-if="wrongAttempts > 0" class="wrong-attempts">
+    Essais ratés dans le défi : {{ wrongAttempts }}
+  </p>
 </template>
 
 <script setup>
@@ -61,6 +65,10 @@ const props = defineProps({
   uid: {
     type: String,
     default: ''
+  },
+  wrongAttempts: {
+    type: Number,
+    default: 0
   }
 })
 
@@ -185,5 +193,12 @@ watch(() => props.uid, () => {
 .modal-extra ul {
   margin: 0.3rem 0 0.6rem 1.2rem;
   padding: 0;
+}
+
+.wrong-attempts {
+  margin-top: 0.8rem;
+  font-size: 0.9rem;
+  color: #a04040;
+  text-align: center;
 }
 </style>

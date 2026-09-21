@@ -3,7 +3,8 @@
     "name": "Prévention contre les mails malveillants",
     "counters": "Fishing",
     "info": "Cette carte permet de contrer l'attaque Fishing. Cette attaque est principalement centrée sur les mails.",
-    "hint": "Cherche la carte qui parle de mails malveillants."
+    "hint": "Cherche la carte qui parle de mails malveillants.",
+    "perduPourquoi": ""
   },
   "43f1583": {
     "name": "Limitation de requêtes",
