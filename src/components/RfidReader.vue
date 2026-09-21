@@ -10,8 +10,13 @@
     </div>
 
     <!-- Les composants enfants -->
-    <AnalyseCarte :uid="lastUid" />
-    <DefendreCarte :uid="lastUid" />
+    <div v-if="mode === 'info'">
+      <AnalyseCarte :uid="lastUid" :wrong-attempts="wrongAttempts" @jouer="chooseDefendre" />
+    </div>
+    <div v-else-if="mode === 'defendre'">
+      <DefendreCarte :uid="lastUid" :scan-pulse="scanPulse" :auto-start="true" v-model:wrong-attempts="wrongAttempts" />
+    </div>
+
     <code-bare-reader></code-bare-reader>
 
     <div v-if="history.length" class="history">
@@ -72,16 +77,16 @@ function dismissFailPopup() {
 }
 
 // Détermine quel composant afficher : 'info' ou 'defendre'
-// manque le code pour analyser le problème actuel
 const mode = ref('')
 
 let port = null
 let reader = null
 let keepReading = true
 
-// Appelé au clic sur "Défendre" : bascule le mode ET envoie directement
-// l'UID déjà scanné (lastUid) à DefendreCarte, comme si c'était un scan
-// qui vient d'arriver. Pas besoin de rescanner la carte après avoir cliqué.
+// Appelé au clic sur "Jouer la carte" (événement 'jouer' émis par AnalyseCarte) :
+// bascule le mode ET envoie directement l'UID déjà scanné (lastUid) à
+// DefendreCarte, comme si c'était un scan qui vient d'arriver. Pas besoin de
+// rescanner la carte après avoir cliqué.
 async function chooseDefendre() {
   mode.value = 'defendre'
   if (lastUid.value) {
