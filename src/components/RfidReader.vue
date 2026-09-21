@@ -10,12 +10,10 @@
     </div>
 
     <!-- Les composants enfants -->
-    <div v-if="mode === 'info'">
-      <analyseCarte :uid="lastUid" :wrong-attempts="wrongAttempts" @jouer="chooseDefendre" />
-    </div>
-    <div v-else-if="mode === 'defendre'">
-      <DefendreCarte :uid="lastUid" :scan-pulse="scanPulse" :auto-start="true" v-model:wrong-attempts="wrongAttempts" />
-    </div>
+    <AnalyseCarte :uid="lastUid" />
+    <DefendreCarte :uid="lastUid" />
+    <code-bare-reader></code-bare-reader>
+
     <div v-if="history.length" class="history">
       <h3>Historique</h3>
       <ul>
@@ -41,6 +39,8 @@
 import { ref, onBeforeUnmount, nextTick, watch } from 'vue'
 import AnalyseCarte from "./analyseCarte.vue";
 import DefendreCarte from "./défendreCarte.vue"
+import cards from '../JSON/CarteInfo.json'
+import CodeBareReader from "./codeBareReader.vue";
 
 const connected = ref(false)
 const lastUid = ref('')
