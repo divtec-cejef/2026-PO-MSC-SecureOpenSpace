@@ -10,9 +10,24 @@
     </div>
 
     <!-- Les composants enfants -->
-    <AnalyseCarte :uid="lastUid" />
-    <DefendreCarte :uid="lastUid" />
+    <div v-if="mode === 'info'">
+      <AnalyseCarte :uid="lastUid" :wrong-attempts="wrongAttempts" @jouer="chooseDefendre" />
+    </div>
+    <div v-else-if="mode === 'defendre'">
+      <DefendreCarte
+          :uid="lastUid"
+          :scan-pulse="scanPulse"
+          :auto-start="true"
+          v-model:wrong-attempts="wrongAttempts"
+          v-model:attack="attack"
+          v-model:started="started"
+          @log-defense="entry => defensesLog.push(entry)"
+      />
+    </div>
+
     <code-bare-reader></code-bare-reader>
+
+    <button class="final-popup-btn" @click="showFinalPopup = true">Pop up final</button>
 
     <div v-if="history.length" class="history">
       <h3>Historique</h3>
@@ -29,6 +44,51 @@
         <div class="fail-popup">
           <button class="fail-popup__close" @click="dismissFailPopup">✕</button>
           <div class="fail-popup__icon">⚠️</div>
+          <h3 class="fail-popup__title">Résumé du round</h3>
+
+          <ul class="fail-popup__list">
+            <li
+                v-for="(entry, index) in lastThreeErrors"
+                :key="index"
+                class="fail-popup__entry fail-popup__entry--wrong"
+            >
+              <span class="fail-popup__entry-icon">❌</span>
+              <div>
+                <strong>{{ entry.cardName }}</strong>
+                <span class="fail-popup__entry-attack"> — contre {{ entry.attackName }}</span>
+                <p class="fail-popup__entry-info">{{ entry.cardInfo }}</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- Popup déclenchable à tout moment via le bouton "Pop up final" :
+         même format que la popup de fin de round, mais avec TOUTES les
+         cartes jouées depuis le début (defensesLog complet). -->
+    <Teleport to="body">
+      <div v-if="showFinalPopup" class="modal-backdrop" @click.self="showFinalPopup = false">
+        <div class="fail-popup">
+          <button class="fail-popup__close" @click="showFinalPopup = false">✕</button>
+          <div class="fail-popup__icon">🏁</div>
+          <h3 class="fail-popup__title">Résumé complet</h3>
+
+          <ul v-if="allWrongDefenses.length" class="fail-popup__list">
+            <li
+                v-for="(entry, index) in allWrongDefenses"
+                :key="index"
+                class="fail-popup__entry fail-popup__entry--wrong"
+            >
+              <span class="fail-popup__entry-icon">❌</span>
+              <div>
+                <strong>{{ entry.cardName }}</strong>
+                <span class="fail-popup__entry-attack"> — contre {{ entry.attackName }}</span>
+                <p class="fail-popup__entry-info">{{ entry.cardInfo }}</p>
+              </div>
+            </li>
+          </ul>
+          <p v-else class="fail-popup__empty">Aucune erreur pour l'instant.</p>
         </div>
       </div>
     </Teleport>
@@ -36,7 +96,7 @@
 </template>
 
 <script setup>
-import { ref, onBeforeUnmount, nextTick, watch } from 'vue'
+import { ref, computed, onBeforeUnmount, nextTick, watch } from 'vue'
 import AnalyseCarte from "./analyseCarte.vue";
 import DefendreCarte from "./défendreCarte.vue"
 import cards from '../JSON/CarteInfo.json'
@@ -57,6 +117,26 @@ const scanPulse = ref('')
 // Partagé avec DefendreCarte (v-model) et AnalyseCarte (prop simple, lecture seule).
 const wrongAttempts = ref(0)
 
+// Attaque en cours + statut du défi, gérés ICI aussi (même raison que
+// wrongAttempts), pour que l'attaque reste visible même en mode "Info".
+const attack = ref(null)
+const started = ref(false)
+
+// Enregistre le descriptif de chaque défense jouée pendant le round :
+// { attackName, cardName, cardInfo, correct }
+// À réutiliser plus tard pour le feedback de fin de round.
+const defensesLog = ref([])
+
+// Ne garde que les 3 dernières erreurs, pour la popup de fin de round.
+const lastThreeErrors = computed(() =>
+    defensesLog.value.filter(entry => !entry.correct).slice(-3)
+)
+
+// Toutes les erreurs (sans les bonnes défenses), pour la popup finale.
+const allWrongDefenses = computed(() =>
+    defensesLog.value.filter(entry => !entry.correct)
+)
+
 // Popup affichée à la 3ème erreur. Séparée de wrongAttempts pour pouvoir la
 // fermer manuellement (✕) sans avoir à modifier le compteur d'essais.
 const showFailPopup = ref(false)
@@ -71,17 +151,21 @@ function dismissFailPopup() {
   showFailPopup.value = false
 }
 
+// Popup déclenchable à tout moment via le bouton "Pop up final", indépendante
+// de la popup de fin de round (showFailPopup) et de wrongAttempts.
+const showFinalPopup = ref(false)
+
 // Détermine quel composant afficher : 'info' ou 'defendre'
-// manque le code pour analyser le problème actuel
 const mode = ref('')
 
 let port = null
 let reader = null
 let keepReading = true
 
-// Appelé au clic sur "Défendre" : bascule le mode ET envoie directement
-// l'UID déjà scanné (lastUid) à DefendreCarte, comme si c'était un scan
-// qui vient d'arriver. Pas besoin de rescanner la carte après avoir cliqué.
+// Appelé au clic sur "Jouer la carte" (événement 'jouer' émis par AnalyseCarte) :
+// bascule le mode ET envoie directement l'UID déjà scanné (lastUid) à
+// DefendreCarte, comme si c'était un scan qui vient d'arriver. Pas besoin de
+// rescanner la carte après avoir cliqué.
 async function chooseDefendre() {
   mode.value = 'defendre'
   if (lastUid.value) {
@@ -188,6 +272,10 @@ button:hover {
   border-radius: 6px;
 }
 
+.final-popup-btn {
+  margin-top: 1rem;
+}
+
 .history {
   margin-top: 1rem;
   text-align: left;
@@ -221,13 +309,71 @@ button:hover {
   border: 1px solid #f0b8b8;
   border-radius: 16px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-  padding: clamp(1.5rem, 6vw, 2.5rem) clamp(1.5rem, 8vw, 3rem);
-  width: min(90vw, 340px);
+  padding: clamp(1.5rem, 6vw, 2.5rem) clamp(1.25rem, 6vw, 2rem);
+  width: min(92vw, 420px);
+  max-height: 85vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   animation: fail-popup-in 0.25s ease-out;
+}
+
+.fail-popup__title {
+  margin: 0.6rem 0 1rem;
+  font-size: 1.1rem;
+  color: #7a3b3b;
+}
+
+.fail-popup__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.fail-popup__entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 0.85rem;
+  background: white;
+  border: 1px solid #f0d0d0;
+}
+
+.fail-popup__entry--wrong {
+  border-color: #e6cfb6;
+  background: #fdf6ee;
+}
+
+.fail-popup__entry-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.fail-popup__entry-attack {
+  font-weight: normal;
+  color: #666;
+  font-size: 0.8rem;
+}
+
+.fail-popup__entry-info {
+  margin: 0.2rem 0 0;
+  color: #555;
+  font-size: 0.8rem;
+}
+
+.fail-popup__empty {
+  color: #888;
+  font-size: 0.9rem;
+  margin: 0.5rem 0 0;
 }
 
 .fail-popup__close {

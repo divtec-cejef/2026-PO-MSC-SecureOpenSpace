@@ -58,10 +58,21 @@ const props = defineProps({
   autoStart: {
     type: Boolean,
     default: false
+  },
+  // attack et started viennent maintenant du parent (RfidReader.vue) via
+  // v-model, pour que l'attaque en cours reste visible même quand ce
+  // composant est démonté (ex: en mode "Info").
+  attack: {
+    type: Object,
+    default: null
+  },
+  started: {
+    type: Boolean,
+    default: false
   }
 })
 
-const emit = defineEmits(['update:wrongAttempts'])
+const emit = defineEmits(['update:wrongAttempts', 'update:attack', 'update:started', 'log-defense'])
 
 // --- Liste des attaques, construite depuis cards.json ---------------------------
 // Chaque entrée de cards.json devient une "attaque" possible :
@@ -74,8 +85,10 @@ const attacksDatabase = Object.entries(cards).map(([uid, card]) => ({
 }))
 
 // --- État du défi ---
-// Sauvegardé en sessionStorage pour que l'attaque en cours "survive"
-// au démontage du composant (quand on bascule Info <-> Défendre).
+// currentScanUid reste sauvegardé en sessionStorage (interne à ce composant).
+// started et attack viennent désormais du parent (v-model), donc ils
+// persistent naturellement sans sessionStorage, tant que RfidReader.vue
+// reste monté (ce qui est le cas en permanence).
 const STORAGE_KEY = 'defendre-carte-state'
 
 function loadSavedState() {
@@ -89,22 +102,27 @@ function loadSavedState() {
 
 function saveState() {
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-    started: started.value,
-    attack: attack.value,
     currentScanUid: currentScanUid.value
   }))
 }
 
-// Oublie l'état sauvegardé : au prochain montage du composant, le défi
-// repartira de zéro (bouton "Commencer le défi" affiché), plus de mémoire de l'attaque.
+// Oublie l'état sauvegardé (juste currentScanUid ici).
 function forgetState() {
   sessionStorage.removeItem(STORAGE_KEY)
 }
 
 const saved = loadSavedState()
 
-const started = ref(saved?.started ?? false)
-const attack = ref(saved?.attack ?? null)
+// started et attack : lus depuis les props (parent), écrits via emit.
+const started = computed({
+  get: () => props.started,
+  set: (val) => emit('update:started', val)
+})
+
+const attack = computed({
+  get: () => props.attack,
+  set: (val) => emit('update:attack', val)
+})
 
 // wrongAttempts vient maintenant du parent (RfidReader.vue) via v-model.
 // Lire : props.wrongAttempts | Écrire : wrongAttempts.value = ... déclenche l'emit.
@@ -163,7 +181,18 @@ watch(() => props.scanPulse, (newUid) => {
 
   currentScanUid.value = newUid
 
-  if (newUid === attack.value.correctUid) {
+  const wasCorrect = newUid === attack.value.correctUid
+  const scannedCard = cards[newUid] || null
+
+  // Enregistre le descriptif de la défense jouée, pour le feedback de fin de round.
+  emit('log-defense', {
+    attackName: attack.value.name,
+    cardName: scannedCard?.name || 'Carte inconnue',
+    cardInfo: scannedCard?.info || '',
+    correct: wasCorrect
+  })
+
+  if (wasCorrect) {
     // Attaque réussie : on oublie l'état, le prochain défi repartira de zéro.
     forgetState()
   } else {
