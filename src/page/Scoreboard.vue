@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { supabase } from '../lib/supabase'
+import TestSupabase from '../lib/TestSupabase.vue'
 
 const NB_AFFICHES = 10
 
@@ -86,6 +87,8 @@ onUnmounted(() => {
       <h1>Secure the Open Space</h1>
       <p>Classement en direct</p>
     </header>
+
+    <TestSupabase />
 
     <p v-if="erreur" class="board__message board__message--erreur">
       {{ erreur }}
