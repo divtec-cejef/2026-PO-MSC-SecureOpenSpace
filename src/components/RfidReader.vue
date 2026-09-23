@@ -6,12 +6,17 @@
     <p v-else class="status">✅ Connecté, en attente d'un scan RFID...</p>
 
     <div v-if="lastUid" class="result">
-      <strong>Dernier UID reçu :</strong> {{ lastUid }}
+      <strong>{{ lastScanSource === 'barcode' ? 'Dernier code scanné' : 'Dernier UID reçu' }} :</strong> {{ lastUid }}
     </div>
 
     <!-- Les composants enfants -->
     <div v-if="mode === 'info'">
-      <AnalyseCarte :uid="lastUid" :wrong-attempts="wrongAttempts" @jouer="chooseDefendre" />
+      <AnalyseCarte
+          :uid="lastUid"
+          :wrong-attempts="wrongAttempts"
+          :open-detail-pulse="openDetailPulse"
+          @jouer="chooseDefendre"
+      />
     </div>
     <div v-else-if="mode === 'defendre'">
       <DefendreCarte
@@ -25,7 +30,7 @@
       />
     </div>
 
-    <code-bare-reader></code-bare-reader>
+    <code-bare-reader @scan="handleBarcodeScan"></code-bare-reader>
 
     <button class="final-popup-btn" @click="showFinalPopup = true">Pop up final</button>
 
@@ -99,7 +104,6 @@
 import { ref, computed, onBeforeUnmount, nextTick, watch } from 'vue'
 import AnalyseCarte from "./analyseCarte.vue";
 import DefendreCarte from "./défendreCarte.vue"
-import cards from '../JSON/CarteInfo.json'
 import CodeBareReader from "./codeBareReader.vue";
 
 const connected = ref(false)
@@ -176,6 +180,42 @@ async function chooseDefendre() {
   }
 }
 
+// Source du dernier scan : 'rfid' (Arduino) ou 'barcode' (CodeBareReader).
+// Sert juste à adapter le texte affiché ("UID" vs "code").
+const lastScanSource = ref('rfid')
+
+// Traite un UID/code scanné, peu importe la source. Affiche direct les infos
+// de la carte (mode 'info'), sans besoin de bouton.
+function handleNewUid(uid, source = 'rfid') {
+  if (!uid) return
+  console.log('UID reçu :', uid)
+  lastUid.value = uid
+  lastScanSource.value = source
+  history.value.unshift(uid)
+  mode.value = 'info' // chaque nouveau scan repropose Info/Jouer pour CETTE carte
+
+  // Pulse : on met la valeur, puis on la vide au tick suivant.
+  // Ça garantit un vrai changement de valeur à chaque scan, même si
+  // c'est la même carte que le scan précédent.
+  scanPulse.value = uid
+  nextTick(() => {
+    scanPulse.value = ''
+  })
+}
+
+// "Pulse" qui déclenche l'ouverture directe du modal détail dans AnalyseCarte
+// (au lieu de juste montrer les boutons Info/Jouer). Utilisé UNIQUEMENT pour
+// les scans via CodeBareReader (code-barres), pas pour l'Arduino.
+const openDetailPulse = ref(0)
+
+// Appelé sur un scan venant de CodeBareReader (code-barres) : traite le scan
+// normalement, PUIS déclenche l'ouverture directe du détail de la carte.
+async function handleBarcodeScan(uid) {
+  handleNewUid(uid, 'barcode')
+  await nextTick() // attend que AnalyseCarte ait bien reçu le nouvel uid
+  openDetailPulse.value++
+}
+
 // connexion à l'arduino
 async function connectArduino() {
   try {
@@ -206,20 +246,7 @@ async function readLoop() {
     if (buffer.includes('\n')) {
       // Faire en sorte que l'UID corresponde exactement aux clés de la base de cartes.
       const uid = buffer.replace(/[\r\n]/g, '')
-      if (uid) {
-        console.log('UID reçu :', uid)
-        lastUid.value = uid
-        history.value.unshift(uid)
-        mode.value = 'info' // chaque nouveau scan repropose Info/Jouer pour CETTE carte
-
-        // Pulse : on met la valeur, puis on la vide au tick suivant.
-        // Ça garantit un vrai changement de valeur à chaque scan, même si
-        // c'est la même carte que le scan précédent.
-        scanPulse.value = uid
-        nextTick(() => {
-          scanPulse.value = ''
-        })
-      }
+      handleNewUid(uid)
       buffer = ''
     }
   }

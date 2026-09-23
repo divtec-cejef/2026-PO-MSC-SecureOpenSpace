@@ -6,6 +6,8 @@
 import { onMounted, onUnmounted } from 'vue'
 import cards from '../JSON/CarteInfo.json'
 
+const emit = defineEmits(['scan'])
+
 let buffer = ''
 let lastKeyTime = 0
 const SCAN_SPEED_THRESHOLD = 75 // ms entre chaque touche
@@ -41,6 +43,10 @@ function handleScan(code) {
   } else {
     console.warn('Aucune carte trouvée pour ce code :', code)
   }
+
+  // Envoie le code au parent (RfidReader.vue), qui affiche directement
+  // les infos de la carte (mode 'info'), sans besoin de bouton.
+  emit('scan', code)
 }
 
 onMounted(() => {

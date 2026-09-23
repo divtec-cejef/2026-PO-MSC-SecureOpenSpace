@@ -1,5 +1,5 @@
 <template>
-  <div v-if="card" class="card-info">
+  <div v-if="card && !hideMenu" class="card-info">
     <h3>Informations de la carte</h3>
     <p><strong>Nom :</strong> {{ card.name }}</p>
     <p><strong>Contre l'attaque :</strong> {{ card.counters }}</p>
@@ -7,53 +7,54 @@
 
     <div class="card-actions">
       <button class="play-btn" @click="$emit('jouer')">
-        🎮 Jouer la carte 🎮
+        🎮 Jouer la carte
       </button>
 
       <button class="detail-btn" @click="showModal = true">
-        📄 Détail de la carte 📄
+        📄 Détail de la carte
       </button>
     </div>
-
-    <!-- Modal qui s'ouvre par-dessus toute la page -->
-    <Teleport to="body">
-      <div v-if="showModal" class="modal-backdrop" @click.self="showModal = false">
-        <div class="modal-content">
-          <button class="modal-close" @click="showModal = false">✕</button>
-
-          <h3>{{ card.name }}</h3>
-          <p><strong>Contre l'attaque :</strong> {{ card.counters }}</p>
-          <p>{{ card.info }}</p>
-
-          <div v-if="extraDetail" class="modal-extra">
-            <p><strong>Principe :</strong> {{ extraDetail.principe }}</p>
-
-            <template v-if="extraDetail.protections">
-              <p><strong>Comment se protéger :</strong></p>
-              <ul>
-                <li v-for="(p, i) in extraDetail.protections" :key="i">{{ p }}</li>
-              </ul>
-            </template>
-
-            <template v-if="extraDetail.exemples">
-              <p><strong>Exemple(s) :</strong></p>
-              <ul>
-                <li v-for="(ex, i) in extraDetail.exemples" :key="i">{{ ex }}</li>
-              </ul>
-            </template>
-          </div>
-        </div>
-      </div>
-    </Teleport>
   </div>
 
-  <div v-else-if="uid" class="card-info card-info--unknown">
+  <div v-else-if="uid && !card && !hideMenu" class="card-info card-info--unknown">
     <p>Carte non reconnue (ID : {{ uid }})</p>
   </div>
 
-  <p v-if="wrongAttempts > 0" class="wrong-attempts">
+  <p v-if="wrongAttempts > 0 && !hideMenu" class="wrong-attempts">
     Essais ratés dans le défi : {{ wrongAttempts }}
   </p>
+
+  <!-- Modal qui s'ouvre par-dessus toute la page. Indépendant du bloc
+       ci-dessus, donc fonctionne même quand hideMenu cache le menu. -->
+  <Teleport to="body">
+    <div v-if="showModal && card" class="modal-backdrop" @click.self="showModal = false">
+      <div class="modal-content">
+        <button class="modal-close" @click="showModal = false">✕</button>
+
+        <h3>{{ card.name }}</h3>
+        <p><strong>Contre l'attaque :</strong> {{ card.counters }}</p>
+        <p>{{ card.info }}</p>
+
+        <div v-if="extraDetail" class="modal-extra">
+          <p><strong>Principe :</strong> {{ extraDetail.principe }}</p>
+
+          <template v-if="extraDetail.protections">
+            <p><strong>Comment se protéger :</strong></p>
+            <ul>
+              <li v-for="(p, i) in extraDetail.protections" :key="i">{{ p }}</li>
+            </ul>
+          </template>
+
+          <template v-if="extraDetail.exemples">
+            <p><strong>Exemple(s) :</strong></p>
+            <ul>
+              <li v-for="(ex, i) in extraDetail.exemples" :key="i">{{ ex }}</li>
+            </ul>
+          </template>
+        </div>
+      </div>
+    </div>
+  </Teleport>
 </template>
 
 <script setup>
@@ -67,6 +68,12 @@ const props = defineProps({
     default: ''
   },
   wrongAttempts: {
+    type: Number,
+    default: 0
+  },
+  // Incrémenté par le parent pour un scan venant de CodeBareReader :
+  // ouvre directement le modal détail, sans passer par le bouton.
+  openDetailPulse: {
     type: Number,
     default: 0
   }
@@ -84,9 +91,23 @@ const { extraDetail } = detailsCarte(card, toRef(props, 'uid'))
 // --- Gestion du modal ---
 const showModal = ref(false)
 
-// Ferme le modal si on scanne une nouvelle carte
+// true quand le scan actuel vient de CodeBareReader : cache le menu
+// Info/Jouer, seul le modal détail est visible.
+const hideMenu = ref(false)
+
+// Ferme le modal et réaffiche le menu par défaut si on scanne une nouvelle carte
 watch(() => props.uid, () => {
   showModal.value = false
+  hideMenu.value = false
+})
+
+// Ouvre directement le modal détail quand un scan code-barres arrive
+// (le parent incrémente openDetailPulse pour ce cas précis), et cache le menu.
+watch(() => props.openDetailPulse, (val) => {
+  if (val > 0) {
+    showModal.value = true
+    hideMenu.value = true
+  }
 })
 </script>
 
