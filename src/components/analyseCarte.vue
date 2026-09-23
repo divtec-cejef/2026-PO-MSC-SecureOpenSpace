@@ -3,7 +3,7 @@
     <h3>Informations de la carte</h3>
     <p><strong>Nom :</strong> {{ card.name }}</p>
     <p><strong>Contre l'attaque :</strong> {{ card.counters }}</p>
-    <p><strong>Détail :</strong> {{ card.info }}</p>
+    <p class="card-info-text"><strong>Détail :</strong> {{ card.info }}</p>
 
     <div class="card-actions">
       <button class="play-btn" @click="$emit('jouer')">
@@ -27,28 +27,68 @@
   <!-- Modal qui s'ouvre par-dessus toute la page. Indépendant du bloc
        ci-dessus, donc fonctionne même quand hideMenu cache le menu. -->
   <Teleport to="body">
-    <div v-if="showModal && card" class="modal-backdrop" @click.self="showModal = false">
+    <div
+        v-if="showModal && card"
+        class="modal-backdrop"
+        @click.self="showModal = false"
+    >
       <div class="modal-content">
-        <button class="modal-close" @click="showModal = false">✕</button>
+        <button class="modal-close" @click="showModal = false">
+          ✕
+        </button>
 
         <h3>{{ card.name }}</h3>
-        <p><strong>Contre l'attaque :</strong> {{ card.counters }}</p>
-        <p>{{ card.info }}</p>
+
+        <p>
+          <strong>Contre l'attaque :</strong>
+          {{ card.counters }}
+        </p>
+
+        <p class="card-info-text">
+          {{ card.info }}
+        </p>
+
+        <!-- Informations supplémentaires venant de infoCodeBarre.json -->
+        <div v-if="card.hint" class="modal-extra">
+          <p><strong>Indice :</strong> {{ card.hint }}</p>
+        </div>
+
+        <div v-if="card.perduPourquoi" class="modal-extra">
+          <p>
+            <strong>Pourquoi cette carte ? :</strong>
+            {{ card.perduPourquoi }}
+          </p>
+        </div>
 
         <div v-if="extraDetail" class="modal-extra">
-          <p><strong>Principe :</strong> {{ extraDetail.principe }}</p>
+          <p>
+            <strong>Principe :</strong>
+            {{ extraDetail.principe }}
+          </p>
 
           <template v-if="extraDetail.protections">
             <p><strong>Comment se protéger :</strong></p>
+
             <ul>
-              <li v-for="(p, i) in extraDetail.protections" :key="i">{{ p }}</li>
+              <li
+                  v-for="(p, i) in extraDetail.protections"
+                  :key="i"
+              >
+                {{ p }}
+              </li>
             </ul>
           </template>
 
           <template v-if="extraDetail.exemples">
             <p><strong>Exemple(s) :</strong></p>
+
             <ul>
-              <li v-for="(ex, i) in extraDetail.exemples" :key="i">{{ ex }}</li>
+              <li
+                  v-for="(ex, i) in extraDetail.exemples"
+                  :key="i"
+              >
+                {{ ex }}
+              </li>
             </ul>
           </template>
         </div>
@@ -59,7 +99,11 @@
 
 <script setup>
 import { ref, computed, toRef, watch } from 'vue'
+
+// Les DEUX JSON sont conservés
 import cards from '../JSON/CarteInfo.json'
+import infoCodeBarre from '../JSON/infoCodeBarre.json'
+
 import { detailsCarte } from './detailsCarte.js'
 
 const props = defineProps({
@@ -67,10 +111,12 @@ const props = defineProps({
     type: String,
     default: ''
   },
+
   wrongAttempts: {
     type: Number,
     default: 0
   },
+
   // Incrémenté par le parent pour un scan venant de CodeBareReader :
   // ouvre directement le modal détail, sans passer par le bouton.
   openDetailPulse: {
@@ -81,12 +127,20 @@ const props = defineProps({
 
 defineEmits(['jouer'])
 
-// --- Base de données des cartes de défense ---------------------------
-// Vient de CarteInfo.json, partagé avec défendreCarte.vue.
-// Clé = UID renvoyé par l'Arduino, au format EXACT reçu (ex: "864976f7").
-const card = computed(() => cards[props.uid] || null)
+// --- Base de données des cartes ---------------------------
+// On garde les DEUX JSON.
+//
+// 1. On cherche d'abord dans infoCodeBarre.json
+// 2. Si la carte n'existe pas dedans, on cherche dans CarteInfo.json
+// 3. Si elle n'existe dans aucun des deux : carte inconnue
+const card = computed(() => {
+  return infoCodeBarre[props.uid] || cards[props.uid] || null
+})
 
-const { extraDetail } = detailsCarte(card, toRef(props, 'uid'))
+const { extraDetail } = detailsCarte(
+    card,
+    toRef(props, 'uid')
+)
 
 // --- Gestion du modal ---
 const showModal = ref(false)
@@ -126,10 +180,10 @@ watch(() => props.openDetailPulse, (val) => {
   margin-top: 0;
 }
 
-.card-info--unknown {
-  background: #fdf3ea;
-  border-color: #e6cfb6;
-  text-align: center;
+/* Permet à \n présent dans le JSON de créer
+   réellement des retours à la ligne */
+.card-info-text {
+  white-space: pre-line;
 }
 
 .card-actions {
