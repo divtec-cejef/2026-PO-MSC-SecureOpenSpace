@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import index from '../page/index.vue'
-import test from '../page/test.vue'
-import testTuto from '../page/test.vue'
+import Gameplay from '../page/gameplay.vue'
 import Scoreboard from '../page/Scoreboard.vue'
 
 const router = createRouter({
@@ -13,7 +12,7 @@ const router = createRouter({
         },
         {
             path: '/test',
-            component: test
+            component: Gameplay
         },
         {
             path: '/scoreboard',
