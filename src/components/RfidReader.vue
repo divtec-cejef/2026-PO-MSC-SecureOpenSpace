@@ -15,6 +15,7 @@
           :uid="lastUid"
           :wrong-attempts="wrongAttempts"
           :open-detail-pulse="openDetailPulse"
+          :source="lastScanSource"
           @jouer="chooseDefendre"
       />
     </div>
@@ -101,9 +102,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onBeforeUnmount, nextTick, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import AnalyseCarte from "./analyseCarte.vue";
 import DefendreCarte from "./défendreCarte.vue"
+import cards from '../JSON/CarteInfo.json'
 import CodeBareReader from "./codeBareReader.vue";
 
 const connected = ref(false)
@@ -216,19 +218,46 @@ async function handleBarcodeScan(uid) {
   openDetailPulse.value++
 }
 
-// connexion à l'arduino
+// Ouvre un port déjà choisi (par requestPort OU retrouvé via getPorts) et
+// démarre la lecture. Factorisé pour être utilisé par les deux chemins.
+async function openAndStart(chosenPort) {
+  port = chosenPort
+  await port.open({ baudRate: 9600 }) // doit matcher Serial.begin() côté Arduino
+  connected.value = true
+  readLoop()
+}
+
+// Connexion manuelle : nécessite un clic (obligation du navigateur pour
+// demander l'autorisation la toute première fois sur un port jamais autorisé).
 async function connectArduino() {
   try {
-    // Doit être déclenché par un clic utilisateur
-    port = await navigator.serial.requestPort()
-    await port.open({ baudRate: 9600 }) // doit matcher Serial.begin() côté Arduino
-
-    connected.value = true
-    readLoop()
+    const chosenPort = await navigator.serial.requestPort()
+    await openAndStart(chosenPort)
   } catch (err) {
     console.error('Connexion échouée :', err)
   }
 }
+
+// Reconnexion automatique, sans intervention : navigator.serial.getPorts()
+// renvoie les ports déjà autorisés lors d'une session précédente (pas besoin
+// de clic pour ceux-là). Si un port autorisé existe déjà, on s'y connecte
+// directement au chargement de la page.
+async function tryAutoConnect() {
+  if (!('serial' in navigator)) return
+
+  try {
+    const authorizedPorts = await navigator.serial.getPorts()
+    if (authorizedPorts.length > 0) {
+      await openAndStart(authorizedPorts[0])
+    }
+  } catch (err) {
+    console.error('Reconnexion automatique échouée :', err)
+  }
+}
+
+onMounted(() => {
+  tryAutoConnect()
+})
 
 // --- Boucle de lecture continue du port série ---
 async function readLoop() {
@@ -297,6 +326,15 @@ button:hover {
   background: #eafbea;
   border: 1px solid #b6e6b6;
   border-radius: 6px;
+}
+
+.current-attack-banner {
+  margin-top: 1rem;
+  padding: 0.6rem 0.8rem;
+  background: #fdecea;
+  border: 1px solid #e6b6b6;
+  border-radius: 6px;
+  font-size: 0.95rem;
 }
 
 .final-popup-btn {
@@ -373,6 +411,11 @@ button:hover {
   font-size: 0.85rem;
   background: white;
   border: 1px solid #f0d0d0;
+}
+
+.fail-popup__entry--correct {
+  border-color: #b6e6b6;
+  background: #f3fbf3;
 }
 
 .fail-popup__entry--wrong {
