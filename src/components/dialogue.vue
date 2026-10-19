@@ -90,7 +90,7 @@ async function handleClick() {
     await nextTick(); // laisse le temps au parent de changer (ou pas) la prop
 
     if (props.text === textBeforeClick) {
-      // 👉 Mets ton code ici, il s'exécutera à chaque fois que le texte
+      // Il s'exécutera à chaque fois que le texte
       // ne change pas (fin de liste détectée).
       showBubble.value = false;
     } else {

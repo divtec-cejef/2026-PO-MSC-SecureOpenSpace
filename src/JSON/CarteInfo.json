@@ -1,10 +1,21 @@
 {
   "864976f7": {
-    "name": "Prévention contre les mails malveillants",
+    "name": "Vérification des messages",
     "counters": "Fishing",
     "info": "Cette carte permet de contrer l'attaque Fishing. Cette attaque est principalement centrée sur les mails.",
-    "hint": "Cherche la carte qui parle de mails malveillants.",
-    "perduPourquoi": ""
+    "hint": "Cherche la carte qui parle de mails malveillants."
+  },
+  "a3d75b3": {
+    "name": "Activer un antivirus",
+    "counters": "Cheval de troie",
+    "info": "Cette carte permet d´analyser le système afin de prévenir avant qu'une attaque ne survienne.",
+    "hint": "Cherche la carte liée à l'activation d'un antivirus."
+  },
+  "f375983": {
+    "name": "Restauration de sauvegarde",
+    "counters": "Ransomware",
+    "info": "Cette carte permet de restaurer une sauvegarde, faite automatiquement, afin de retrouver un état des données stable.",
+    "hint": "Cherche la carte liée à la réstoration de sauvegarde."
   },
   "43f1583": {
     "name": "Limitation de requêtes",
@@ -12,10 +23,28 @@
     "info": "Cette carte permet de contrer l'attaque DDoS. Cette attaque envoie des requêtes sans interruption, ce qui peut perturber le trafic.",
     "hint": "Cherche la carte liée à la limitation de requêtes."
   },
-  "7680298040280": {
-    "name": "Limitation de requêtes test code barre",
-    "counters": "DDoS",
-    "info": "Cette carte permet de contrer l'attaque DDoS. Cette attaque envoie des requêtes sans interruption, ce qui peut perturber le trafic.",
-    "hint": "Cherche la carte liée à la limitation de requêtes."
+  "93cfe8a": {
+    "name": "MDP forts et MFA",
+    "counters": "Brut Force",
+    "info": "Cette carte permet de mettre des mots de passe fort dans toutes l'entreprise ainsi que l'authentification multifacteur.",
+    "hint": "Cherche la carte liée à la MFA."
+  },
+  "d3df2eb": {
+    "name": "Connexion sécurisé (HTTPS/VPN)",
+    "counters": "Man-int-the-Middle",
+    "info": "Cette carte permet de sécuriser les connexions et les échanges de données.",
+    "hint": "Cherche la carte liée à la connexion sécurisé."
+  },
+  "2323532": {
+    "name": "Protection des sites web",
+    "counters": "SQLi",
+    "info": "Cette carte permet de sécuriser les sites web contre les requêtes ou données malveillantes.",
+    "hint": "Cherche la carte liée à la protection des sites web."
+  },
+  "d3a89b3": {
+    "name": "Protection des données",
+    "counters": "Vol de données",
+    "info": "Cette carte permet de sécuriser les données, aussi bien physiquement que numériquement.",
+    "hint": "Cherche la carte liée à la potection des données."
   }
 }

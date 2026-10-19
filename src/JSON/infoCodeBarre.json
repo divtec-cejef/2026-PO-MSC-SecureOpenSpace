@@ -1,9 +1,9 @@
 {
-  "85437210": {
-    "name": "1",
-    "couters": "",
-    "info": "",
-    "hint": ""
+  "7680298040280": {
+    "name": "Limitation de requêtes test code barre",
+    "counters": "DDoS",
+    "info": "Cette carte permet de contrer l'attaque DDoS. Cette attaque envoie des requêtes sans interruption, ce qui peut perturber le trafic.",
+    "hint": "Cherche la carte liée à la limitation de requêtes."
   },
   "85437227": {
     "name": "2",

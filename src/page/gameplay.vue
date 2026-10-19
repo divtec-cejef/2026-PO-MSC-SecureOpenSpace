@@ -1,7 +1,7 @@
 <script setup>
 import Dialogue from "../components/dialogue.vue";
 import RfidReader from "../components/RfidReader.vue";
-import { ref, computed } from 'vue'
+import {ref, computed} from 'vue'
 import dialogueJeu from "../JSON/dialogues.json"
 import cards from "../JSON/CarteInfo.json"
 
@@ -15,18 +15,36 @@ const currentSetIndex = ref(0)
 const dialogues = computed(() => dialogueJeu[dialogueSets[currentSetIndex.value]])
 const currentDialogue = ref(0)
 
-// ID FIXE de la bonne carte pour chaque set (clé du set dans dialogueJeu.json
-// -> clé de la carte dans CarteInfo.json). Un set absent de cette liste
-// accepte n'importe quelle carte.
-const cartesAttendues = {
-  textPhishing: '864976f7',
-  textDDoS: '43f1583'
+// Un scénario par set de dialogues, DANS LE MÊME ORDRE que dans dialogues.json :
+//   1er set -> 1er scénario, 2e set -> 2e scénario, etc.
+// (on ne dépend plus du nom des clés, donc plus de risque de faute de frappe)
+//  - attaque : le NOM de l'attaque affiché dans le bandeau rouge
+//  - uid     : l'ID FIXE de la bonne carte
+const scenarios = [
+  {attaque: 'Phishing', uid: '864976f7'}, // textPhishing
+  {attaque: 'Cheval de troie', uid: 'a3d75b3'}, // textChevalDeTroie
+  {attaque: 'Ransomware', uid: 'f375983'}, // textRansomware
+  {attaque: 'DDoS', uid: '43f1583'}, // textDDoS
+  {attaque: 'Brut Force', uid: '93cfe8a'}, // textBrutForce
+  {attaque: 'Man-in-the-Middle', uid: 'd3df2eb'}, // textManInTheMiddle
+  {attaque: 'SQLi', uid: '2323532'}, //textSQLi
+  {attaque: 'Vol de données', uid: 'd3a89b3'} // textVolDeDonnées
+]
+
+// Aide au debug : prévient si les deux listes n'ont pas la même longueur.
+if (scenarios.length !== dialogueSets.length) {
+  console.warn(`dialogues.json contient ${dialogueSets.length} sets (${dialogueSets.join(', ')}) mais scenarios en contient ${scenarios.length}.`)
 }
 
-const uidAttendu = computed(() => cartesAttendues[dialogueSets[currentSetIndex.value]] || null)
+const scenarioActuel = computed(() => scenarios[currentSetIndex.value] || null)
+const uidAttendu = computed(() => scenarioActuel.value?.uid || null)
 
-// L'attaque affichée pendant le scan = celle que la bonne carte contre
-const attaqueActuelle = computed(() => (uidAttendu.value ? cards[uidAttendu.value] : null))
+const carteAttendue = computed(() => (uidAttendu.value ? cards[uidAttendu.value] : null))
+const attaqueInfo = computed(() => carteAttendue.value?.info || '')
+
+// Nom de l'attaque affiché : le "counters" de la carte dans CarteInfo.json,
+// sinon le nom écrit dans `scenarios` en secours.
+const attaqueNom = computed(() => carteAttendue.value?.counters || scenarioActuel.value?.attaque || '')
 
 // --- Connexion RFID : obligatoire avant de commencer ---
 const rfidConnecte = ref(false)
@@ -91,9 +109,9 @@ function handleScan(code) {
 
   <!-- Phase scan : l'attaque est visible -->
   <div v-if="pret && !dialoguesFinis && phase === 'scan'" class="scan-zone">
-    <div v-if="attaqueActuelle" class="attack-banner">
-      <p><strong>⚠️ Attaque en cours :</strong> {{ attaqueActuelle.counters }}</p>
-      <p class="attack-info">{{ attaqueActuelle.info }}</p>
+    <div v-if="attaqueNom" class="attack-banner">
+      <p><strong>⚠️ Attaque en cours :</strong> {{ attaqueNom }}</p>
+      <p v-if="attaqueInfo" class="attack-info">{{ attaqueInfo }}</p>
     </div>
     <p>📷 Scanne la bonne carte pour continuer…</p>
     <p v-if="scanError" class="scan-error">{{ scanError }}</p>
