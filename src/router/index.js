@@ -12,6 +12,7 @@ const router = createRouter({
         },
         {
             path: '/test',
+            alias: ['/Test', '/testTuto'],
             component: Gameplay
         },
         {

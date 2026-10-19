@@ -1,0 +1,15 @@
+{
+  "textPhishing": [
+    "Salut ! Tu dois sûrement être le nouveau de la cybersécurité !",
+    "Tu arrives pile à temps ! Tu vas pouvoir nous aider avec ce petit souci…",
+    "Nous avons eu un souci avec un gars du secrétariat. Il a cliqué sur un mail que sa collègue lui avait envoyé mais son compte a été piraté la veille.",
+    "Quoi qu’il en soit, il faut vite faire quelque chose car sinon toutes nos données vont y passer !"
+  ],
+
+  "textDDoS": [
+    "  Encore une attaque de contré, bien joué !",
+    "Pardon de gâcher l’ambiance mais je crois bien que notre serveur à un problème…",
+    "Il faut que vous veniez avant que cela n’empire !"
+
+  ]
+}

@@ -108,6 +108,11 @@ import DefendreCarte from "./défendreCarte.vue"
 import cards from '../JSON/CarteInfo.json'
 import CodeBareReader from "./codeBareReader.vue";
 
+// NOUVEAU : événements envoyés à la page parente
+//  - 'scan'      : un UID / code a été scanné (Arduino OU code-barres)
+//  - 'connected' : l'Arduino est connecté (manuellement ou automatiquement)
+const emit = defineEmits(['scan', 'connected'])
+
 const connected = ref(false)
 const lastUid = ref('')
 const history = ref([])
@@ -203,6 +208,9 @@ function handleNewUid(uid, source = 'rfid') {
   nextTick(() => {
     scanPulse.value = ''
   })
+
+  // NOUVEAU : prévient la page parente qu'un scan vient d'avoir lieu
+  emit('scan', uid, source)
 }
 
 // "Pulse" qui déclenche l'ouverture directe du modal détail dans AnalyseCarte
@@ -224,6 +232,7 @@ async function openAndStart(chosenPort) {
   port = chosenPort
   await port.open({ baudRate: 9600 }) // doit matcher Serial.begin() côté Arduino
   connected.value = true
+  emit('connected') // NOUVEAU : prévient la page parente
   readLoop()
 }
 
