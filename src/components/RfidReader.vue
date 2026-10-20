@@ -1,13 +1,12 @@
 <template>
   <div class="rfid-wrapper">
-    <h2>Lecteur RFID (Arduino)</h2>
 
     <button v-if="!connected" @click="connectArduino">Connecter l'Arduino</button>
-    <p v-else class="status">✅ Connecté, en attente d'un scan RFID...</p>
 
-    <div v-if="lastUid" class="result">
-      <strong>{{ lastScanSource === 'barcode' ? 'Dernier code scanné' : 'Dernier UID reçu' }} :</strong> {{ lastUid }}
-    </div>
+<!--    historique mais a 1 seul élement (le plus récent) -->
+<!--    <div v-if="lastUid" class="result">-->
+<!--      <strong>{{ lastScanSource === 'barcode' ? 'Dernier code scanné' : 'Dernier UID reçu' }} :</strong> {{ lastUid }}-->
+<!--    </div>-->
 
     <!-- Les composants enfants -->
     <div v-if="mode === 'info'">
@@ -33,8 +32,6 @@
 
     <code-bare-reader @scan="handleBarcodeScan"></code-bare-reader>
 
-    <button class="final-popup-btn" @click="showFinalPopup = true">Pop up final</button>
-
     <div v-if="history.length" class="history">
       <h3>Historique</h3>
       <ul>
@@ -42,9 +39,7 @@
       </ul>
     </div>
 
-    <!-- Popup affichée dès que la 3ème erreur est enregistrée, peu importe le
-         mode affiché (Info ou Défendre), puisque wrongAttempts vit ici, au
-         niveau du parent qui ne se démonte jamais. -->
+    <!-- Popups d'erreur et de résumé complet -->
     <Teleport to="body">
       <div v-if="showFailPopup" class="modal-backdrop" @click.self="dismissFailPopup">
         <div class="fail-popup">
@@ -69,44 +64,19 @@
         </div>
       </div>
     </Teleport>
-
-    <!-- Popup déclenchable à tout moment via le bouton "Pop up final" :
-         même format que la popup de fin de round, mais avec TOUTES les
-         cartes jouées depuis le début (defensesLog complet). -->
-    <Teleport to="body">
-      <div v-if="showFinalPopup" class="modal-backdrop" @click.self="showFinalPopup = false">
-        <div class="fail-popup">
-          <button class="fail-popup__close" @click="showFinalPopup = false">✕</button>
-          <div class="fail-popup__icon">🏁</div>
-          <h3 class="fail-popup__title">Résumé complet</h3>
-
-          <ul v-if="allWrongDefenses.length" class="fail-popup__list">
-            <li
-                v-for="(entry, index) in allWrongDefenses"
-                :key="index"
-                class="fail-popup__entry fail-popup__entry--wrong"
-            >
-              <span class="fail-popup__entry-icon">❌</span>
-              <div>
-                <strong>{{ entry.cardName }}</strong>
-                <span class="fail-popup__entry-attack"> — contre {{ entry.attackName }}</span>
-                <p class="fail-popup__entry-info">{{ entry.cardInfo }}</p>
-              </div>
-            </li>
-          </ul>
-          <p v-else class="fail-popup__empty">Aucune erreur pour l'instant.</p>
-        </div>
-      </div>
-    </Teleport>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
-import AnalyseCarte from "./analyseCarte.vue";
+import AnalyseCarte from "./analyseCarte.vue"
 import DefendreCarte from "./défendreCarte.vue"
-import cards from '../JSON/CarteInfo.json'
-import CodeBareReader from "./codeBareReader.vue";
+import CodeBareReader from "./codeBareReader.vue"
+
+// NOUVEAU : événements envoyés à la page parente
+//  - 'scan'      : un UID / code a été scanné (Arduino OU code-barres)
+//  - 'connected' : l'Arduino est connecté (manuellement ou automatiquement)
+const emit = defineEmits(['scan', 'connected'])
 
 const connected = ref(false)
 const lastUid = ref('')
@@ -133,18 +103,6 @@ const started = ref(false)
 // À réutiliser plus tard pour le feedback de fin de round.
 const defensesLog = ref([])
 
-// Ne garde que les 3 dernières erreurs, pour la popup de fin de round.
-const lastThreeErrors = computed(() =>
-    defensesLog.value.filter(entry => !entry.correct).slice(-3)
-)
-
-// Toutes les erreurs (sans les bonnes défenses), pour la popup finale.
-const allWrongDefenses = computed(() =>
-    defensesLog.value.filter(entry => !entry.correct)
-)
-
-// Popup affichée à la 3ème erreur. Séparée de wrongAttempts pour pouvoir la
-// fermer manuellement (✕) sans avoir à modifier le compteur d'essais.
 const showFailPopup = ref(false)
 
 watch(wrongAttempts, (val) => {
@@ -157,21 +115,19 @@ function dismissFailPopup() {
   showFailPopup.value = false
 }
 
-// Popup déclenchable à tout moment via le bouton "Pop up final", indépendante
-// de la popup de fin de round (showFailPopup) et de wrongAttempts.
-const showFinalPopup = ref(false)
+const lastThreeErrors = computed(() =>
+    defensesLog.value.filter(entry => !entry.correct).slice(-3)
+)
 
-// Détermine quel composant afficher : 'info' ou 'defendre'
-const mode = ref('')
+// Mode par défaut fixé sur 'defendre'
+const mode = ref('defendre')
 
 let port = null
 let reader = null
 let keepReading = true
 
-// Appelé au clic sur "Jouer la carte" (événement 'jouer' émis par AnalyseCarte) :
-// bascule le mode ET envoie directement l'UID déjà scanné (lastUid) à
-// DefendreCarte, comme si c'était un scan qui vient d'arriver. Pas besoin de
-// rescanner la carte après avoir cliqué.
+const lastScanSource = ref('rfid')
+
 async function chooseDefendre() {
   mode.value = 'defendre'
   if (lastUid.value) {
@@ -182,27 +138,24 @@ async function chooseDefendre() {
   }
 }
 
-// Source du dernier scan : 'rfid' (Arduino) ou 'barcode' (CodeBareReader).
-// Sert juste à adapter le texte affiché ("UID" vs "code").
-const lastScanSource = ref('rfid')
-
-// Traite un UID/code scanné, peu importe la source. Affiche direct les infos
-// de la carte (mode 'info'), sans besoin de bouton.
 function handleNewUid(uid, source = 'rfid') {
+  const isBarcode = /^\d{13}$/.test(String(uid).trim())
+
+  if (isBarcode) {
+    handleBarcodeScan(String(uid).trim())
+    return
+  }
   if (!uid) return
-  console.log('UID reçu :', uid)
   lastUid.value = uid
   lastScanSource.value = source
   history.value.unshift(uid)
-  mode.value = 'info' // chaque nouveau scan repropose Info/Jouer pour CETTE carte
-
-  // Pulse : on met la valeur, puis on la vide au tick suivant.
-  // Ça garantit un vrai changement de valeur à chaque scan, même si
-  // c'est la même carte que le scan précédent.
   scanPulse.value = uid
   nextTick(() => {
     scanPulse.value = ''
   })
+
+  // NOUVEAU : prévient la page parente qu'un scan vient d'avoir lieu
+  emit('scan', uid, source)
 }
 
 // "Pulse" qui déclenche l'ouverture directe du modal détail dans AnalyseCarte
@@ -218,12 +171,19 @@ async function handleBarcodeScan(uid) {
   openDetailPulse.value++
 }
 
-// Ouvre un port déjà choisi (par requestPort OU retrouvé via getPorts) et
-// démarre la lecture. Factorisé pour être utilisé par les deux chemins.
+// --- CONNEXION ARDUINO (WEB SERIAL API) ---
 async function openAndStart(chosenPort) {
   port = chosenPort
-  await port.open({ baudRate: 9600 }) // doit matcher Serial.begin() côté Arduino
+
+  // Ouvrir le port uniquement s'il est fermé
+  if (!port.readable || !port.writable) {
+    await port.open({ baudRate: 9600 })
+  }
+
   connected.value = true
+  keepReading = true
+  emit('connected')
+
   readLoop()
 }
 
@@ -259,21 +219,16 @@ onMounted(() => {
   tryAutoConnect()
 })
 
-// --- Boucle de lecture continue du port série ---
 async function readLoop() {
   const decoder = new TextDecoderStream()
   port.readable.pipeTo(decoder.writable)
   reader = decoder.readable.getReader()
-
   let buffer = ''
-
   while (keepReading) {
     const { value, done } = await reader.read()
     if (done) break
-
     buffer += value
     if (buffer.includes('\n')) {
-      // Faire en sorte que l'UID corresponde exactement aux clés de la base de cartes.
       const uid = buffer.replace(/[\r\n]/g, '')
       handleNewUid(uid)
       buffer = ''
@@ -281,17 +236,11 @@ async function readLoop() {
   }
 }
 
-// --- Déconnexion propre à la fermeture du composant ---
 onBeforeUnmount(async () => {
   keepReading = false
-  if (reader) {
-    await reader.cancel().catch(() => {})
-  }
-  if (port) {
-    await port.close().catch(() => {})
-  }
+  if (reader) await reader.cancel().catch(() => {})
+  if (port) await port.close().catch(() => {})
 })
-console.log("RFID reader est chargé. (besoin de analyse de Carte et Défense de carte pour bien fonctionner)")
 </script>
 
 <style scoped>
@@ -342,8 +291,15 @@ button:hover {
 }
 
 .history {
-  margin-top: 1rem;
+  margin-top: 8rem;
   text-align: left;
+  border: gray solid 1px;
+  background: #e3e3e3;
+  border-radius: 6px;
+}
+
+.history h3 {
+  margin: 1rem;
 }
 
 .history ul {
@@ -352,6 +308,7 @@ button:hover {
 }
 
 .history li {
+  margin: auto 1rem;
   padding: 0.3rem 0;
   border-bottom: 1px solid #eee;
 }
