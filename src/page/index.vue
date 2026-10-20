@@ -16,7 +16,21 @@ function jouer() {
   emit('jouer')
 
   // Ensuite on va sur la page testTuto
-  router.push('/testTuto')
+  router.push('/gameplay')
+}
+
+function score() {
+  console.log('Bouton Score cliqué')
+
+  // Aller sur la page Scoreboard
+  router.push('/Scoreboard')
+}
+
+function credit() {
+  console.log('Bouton Credit cliqué')
+
+  // Aller sur la page credit
+  router.push('/credit')
 }
 const router = useRouter()
 
@@ -53,11 +67,11 @@ const emit = defineEmits(['jouer'])
         Jouer
       </button>
 
-      <button class="text-white-text-center-score">
+      <button class="text-white-text-center-score" @click="score">
         Score
       </button>
 
-      <button class="text-white-text-center-credits">
+      <button class="text-white-text-center-credits" @click="credit">
         Crédit
       </button>
 
