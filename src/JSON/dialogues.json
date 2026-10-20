@@ -14,11 +14,11 @@
 
   ],
   "textRansomware": [
-    "Ouf, on l’a évité de peu !",
-    "Hein... ah... Bon, j’ai une bonne est une mauvaise nouvelle.",
-    "La bonne, c’est qu’effectivement l’attaque précédente a été contré.",
-    "La mauvaise c’est qu’elle a été contrée trop tard !",
-    "Nos données commencent toutes à nous échapper et à être crypté !"
+    "[glitch]Ouf, on l’a évité de peu !",
+    "[glitch]Hein... ah... Bon, j’ai une bonne est une mauvaise nouvelle.",
+    "[glitch]La bonne, c’est qu’effectivement l’attaque précédente a été contré.",
+    "[glitch]La mauvaise c’est qu’elle a été contrée trop tard !",
+    "[glitch]Nos données commencent toutes à nous échapper et à être crypté !"
   ],
   "textDDoS": [
     "Encore une attaque de contré, bien joué !",

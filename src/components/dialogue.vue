@@ -1,6 +1,6 @@
 <template>
   <div class="zoneTexte" v-if="showBubble" @click="handleClick">
-    <img src="../assets/zone_texte.png" alt="Zone de text du jeu" height="250" width="725" />
+    <img src="../assets/zone_texte.png" alt="Zone de text du jeu" height="251" width="725" />
     <p class="dialogue" ref="dialogueEl"></p>
   </div>
 </template>
@@ -25,19 +25,36 @@ const dialogueEl = ref(null) // ref Vue vers le <p>, au lieu de querySelectorAll
 
 const showBubble = ref(true )
 
-const letters = "";
+// Caractères utilisés pour l'effet "glitch"
+const GLITCH_LETTERS = "[]{}()|&%#¦!?$£\\<>+-_*ç/=^`~.,:;§°"
+// Préfixe à mettre devant un dialogue dans le JSON pour activer l'effet
+const GLITCH_TAG = "[glitch]"
 
 let currentInterval = null;
 let isAnimating = false;
+let currentFinalText = ""; // texte affiché sans le préfixe, utilisé pour le skip
 
-function playAnimation(finalText) {
-  // Si une animation précédente tournait encore, on l'arrête proprement.
+// Sépare le préfixe éventuel du vrai texte
+function parseText(raw) {
+  const glitch = raw.startsWith(GLITCH_TAG)
+  const text = glitch ? raw.slice(GLITCH_TAG.length).trimStart() : raw
+  return {text, glitch}
+}
+
+function randomChar() {
+  return GLITCH_LETTERS[Math.floor(Math.random() * GLITCH_LETTERS.length)]
+}
+
+function playAnimation(rawText) {
   if (currentInterval) {
     clearInterval(currentInterval);
     currentInterval = null;
   }
 
   if (!dialogueEl.value) return;
+
+  const {text: finalText, glitch} = parseText(rawText)
+  currentFinalText = finalText
 
   dialogueEl.value.style.opacity = 1;
   isAnimating = true;
@@ -48,13 +65,15 @@ function playAnimation(finalText) {
     dialogueEl.value.innerText = finalText
         .split("")
         .map((letter, index) => {
+          // Lettre déjà "révélée"
+          if (index < iteration) return letter;
 
-          if (index < iteration) {
-            return finalText[index];
-          }
-
-          return letters[Math.floor(Math.random() * letters.length)];
-
+          // Pas encore révélée :
+          // - mode glitch : caractère aléatoire (on garde espaces et retours à la ligne
+          //   pour que la mise en page ne bouge pas)
+          // - mode normal : rien (effet machine à écrire)
+          if (!glitch || letter === " " || letter === "\n") return glitch ? letter : "";
+          return randomChar();
         })
         .join("");
 
@@ -69,20 +88,13 @@ function playAnimation(finalText) {
   }, 60);
 }
 
-// Au clic :
-// - si le texte est encore en train de s'afficher lettre par lettre -> on skip,
-//   on montre direct le texte complet.
-// - si le texte est déjà complet -> on prévient le parent qu'on veut la suite,
-//   PUIS on vérifie nous-mêmes si le texte a changé (le watch ne se déclenche
-//   pas si le parent laisse la prop strictement identique, donc on ne peut
-//   pas compter dessus pour détecter la fin de la liste).
 async function handleClick() {
   if (isAnimating) {
     clearInterval(currentInterval);
     currentInterval = null;
     isAnimating = false;
     if (dialogueEl.value) {
-      dialogueEl.value.innerText = props.text;
+      dialogueEl.value.innerText = currentFinalText;
     }
   } else {
     const textBeforeClick = props.text;
@@ -99,13 +111,26 @@ async function handleClick() {
   }
 }
 
+// Touche espace = même effet que le clic
+function handleKeydown(e) {
+  if (e.code !== 'Space' || e.repeat) return;
+
+  // Ne pas interférer avec un champ de saisie ou un bouton
+  const t = e.target;
+  if (t instanceof HTMLElement &&
+      (t.isContentEditable || ['INPUT', 'TEXTAREA', 'BUTTON'].includes(t.tagName))) return;
+
+  if (!showBubble.value) return;
+
+  e.preventDefault(); // évite que la page défile
+  handleClick();
+}
+
 onMounted(() => {
   playAnimation(props.text);
+  window.addEventListener('keydown', handleKeydown);
 })
 
-// Relance l'animation à chaque fois que le parent change RÉELLEMENT le texte
-// (ce watch ne se déclenche que si la valeur change, donc la détection de
-// fin de liste ne peut pas reposer dessus -> voir handleClick pour ça).
 watch(() => props.text, (newText) => {
   playAnimation(newText);
 })
@@ -114,6 +139,7 @@ onBeforeUnmount(() => {
   if (currentInterval) {
     clearInterval(currentInterval);
   }
+  window.removeEventListener('keydown', handleKeydown);
 })
 </script>
 
@@ -151,7 +177,7 @@ onBeforeUnmount(() => {
   text-align: left;
   font-size: 27px;
   line-height: 110%;
-  font-family: policeMC;
+  font-family: policeMC,serif;
 }
 </style>
 
