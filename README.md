@@ -1,5 +1,35 @@
-# Vue 3 + Vite
+# Projet porte ouverte de l'EMT 2026 - Secure the Open Space (S.O.S.)
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+## 1. Présentation du projet 
+Ce projet à pour but de présenter l'informatique aux visiteurs des portes ouvertes de la division technique.<br>
+Les personnes ciblés sont principalement les jeunes de 13 à 16 ans. 
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## 2. Objectifs 
+- Attirer le plus de monde possible dans la section informatique afin d'insiter les personnes ciblés à venir dans cette formation.
+- Apprendre à gérer un projet "autonome".
+- Apprendre à travail en groupe.
+
+## 3. Fonctionnalité 
+- Intéragir avec du physique pour communiquer avec du numérique.
+  - Scanner des cartes plastiques avec un arduino UNO et un lecture RFID.
+  - Scanner des codes barres avec un pistolet de self-scanning.
+- 
+
+## 4. Structure fonctionnelle 
+- Page index : page d'accueil du jeu avec différent bouton.
+- Page Scoreboard : page du classement du jeu.
+
+## 5. Ressource utiliser 
+Des fichier JSON pour stocker les information des cartes, des codes barres, le détail des cartes et les dialogues.
+
+## 6. Librairie graphhique 
+Vuetify
+
+## 7. Stack utiliser
+- Vue.js
+- Vuetify
+
+## Liens vers le wiki
+
+## Auteur 
+Aedan Bélet, Chris Sprunger, Tom Nicoulin
