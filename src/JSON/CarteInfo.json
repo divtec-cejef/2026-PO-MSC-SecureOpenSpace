@@ -1,7 +1,7 @@
 {
   "864976f7": {
     "name": "Vérification des messages",
-    "counters": "Fishing",
+    "counters": "Phishing",
     "info": "Cette carte permet de contrer l'attaque Fishing. Cette attaque est principalement centrée sur les mails.",
     "hint": "Cherche la carte qui parle de mails malveillants."
   },
