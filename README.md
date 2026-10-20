@@ -30,6 +30,7 @@ Vuetify
 - Vuetify
 
 ## Liens vers le wiki
+[Architecture du projet](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Architecture)
 
 ## Auteur 
 Aedan Bélet, Chris Sprunger, Tom Nicoulin
