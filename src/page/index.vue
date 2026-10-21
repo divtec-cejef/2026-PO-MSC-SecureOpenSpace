@@ -1,24 +1,50 @@
 <script setup>
 import {ref} from 'vue'
-import { useRouter } from 'vue-router'
+import {useRouter} from 'vue-router'
 import imgTest from '../img/imgTest.jpg'
 import Timer from '../components/timer.vue'
 
 const timerRef = ref(null)
-const router = useRouter()
-const emit = defineEmits(['jouer'])
 
 function jouer() {
-  timerRef.value?.demarrer()
-
   console.log('Bouton Jouer cliqué')
 
-  // Demande à App.vue de démarrer le timer
+  // Démarre le timer local (composant Timer de cette page)
+  timerRef.value?.demarrer()
+
+  // Demande à App.vue de démarrer son propre timer, si besoin
   emit('jouer')
 
   // Ensuite on va sur la page testTuto
-  router.push('/testTuto')
+  router.push('/gameplay')
 }
+
+function score() {
+  console.log('Bouton Score cliqué')
+
+  // Aller sur la page Scoreboard
+  router.push('/Scoreboard')
+}
+
+function credit() {
+  console.log('Bouton Credit cliqué')
+
+  // Aller sur la page credit
+  router.push('/credit')
+}
+const router = useRouter()
+
+const emit = defineEmits(['jouer'])
+
+// function jouer() {
+//   console.log('Bouton Jouer cliqué')
+//
+//   // Demande à App.vue de démarrer le timer
+//   emit('jouer')
+//
+//   // Ensuite on va sur la page testTuto
+//   router.push('/testTuto')
+//}
 </script>
 
 <template>
@@ -41,11 +67,11 @@ function jouer() {
         Jouer
       </button>
 
-      <button class="text-white-text-center-score">
+      <button class="text-white-text-center-score" @click="score">
         Score
       </button>
 
-      <button class="text-white-text-center-credits">
+      <button class="text-white-text-center-credits" @click="credit">
         Crédit
       </button>
 

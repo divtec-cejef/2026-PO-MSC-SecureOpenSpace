@@ -3,29 +3,62 @@
     <h3>Informations de la carte</h3>
     <p><strong>Nom :</strong> {{ card.name }}</p>
     <p><strong>Contre l'attaque :</strong> {{ card.counters }}</p>
-    <p><strong>Détail :</strong> {{ card.info }}</p>
+    <p class="card-info-text"><strong>Détail :</strong> {{ card.info }}</p>
   </div>
 
   <div v-else-if="uid" class="card-info card-info--unknown">
-    <p>Carte non reconnue (UID : {{ uid }})</p>
+    <p>Carte non reconnue (ID : {{ uid }})</p>
   </div>
+
+  <p v-if="wrongAttempts > 0" class="wrong-attempts">
+    Essais ratés dans le défi : {{ wrongAttempts }}
+  </p>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
+
+// Les DEUX JSON sont conservés
 import cards from '../JSON/CarteInfo.json'
+import infoCodeBarre from '../JSON/infoCodeBarre.json'
 
 const props = defineProps({
   uid: {
     type: String,
     default: ''
+  },
+
+  wrongAttempts: {
+    type: Number,
+    default: 0
   }
 })
 
-// --- Base de données des cartes de défense ---------------------------
-// Vient maintenant de cards.json, partagé avec DefendreCarte.vue.
-// Clé = UID renvoyé par l'Arduino, au format EXACT reçu (ex: "864976f7").
-const card = computed(() => cards[props.uid] || null)
+const emit = defineEmits(['jouer'])
+
+// --- Base de données des cartes ---------------------------
+// On garde les DEUX JSON.
+//
+// 1. On cherche d'abord dans infoCodeBarre.json
+// 2. Si la carte n'existe pas dedans, on cherche dans CarteInfo.json
+// 3. Si elle n'existe dans aucun des deux : carte inconnue
+const card = computed(() => {
+  return infoCodeBarre[props.uid] || cards[props.uid] || null
+})
+
+// --- La carte se joue directement après le scan ---------------------------
+// Dès qu'un uid arrive (ou est déjà présent au montage), on émet "jouer" avec
+// l'uid, que la carte soit reconnue ou non : une carte inconnue scannée pendant
+// un défi doit compter comme une mauvaise défense. Plus besoin de bouton.
+watch(
+    () => props.uid,
+    (uid) => {
+      if (uid) {
+        emit('jouer', uid)
+      }
+    },
+    { immediate: true }
+)
 </script>
 
 <style scoped>
@@ -43,9 +76,16 @@ const card = computed(() => cards[props.uid] || null)
   margin-top: 0;
 }
 
-.card-info--unknown {
-  background: #fdf3ea;
-  border-color: #e6cfb6;
+/* Permet à \n présent dans le JSON de créer
+   réellement des retours à la ligne */
+.card-info-text {
+  white-space: pre-line;
+}
+
+.wrong-attempts {
+  margin-top: 0.8rem;
+  font-size: 0.9rem;
+  color: #a04040;
   text-align: center;
 }
 </style>
