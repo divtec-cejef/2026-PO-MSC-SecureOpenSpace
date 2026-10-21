@@ -13,6 +13,9 @@ const currentSetIndex = ref(0)
 // quand currentSetIndex change.
 const dialogues = computed(() => dialogueJeu[dialogueSets[currentSetIndex.value]])
 const currentDialogue = ref(0)
+const scanBloque = computed(() =>
+    !pret.value || (!dialoguesFinis.value && phase.value === 'dialogue')
+)
 
 // --- Connexion RFID : obligatoire avant de commencer ---
 const rfidConnecte = ref(false)
@@ -79,6 +82,7 @@ provide('attackFinished', onAttackFinished)
        pour la connexion et pendant la phase de défense -->
   <RfidReader
       v-show="!pret || (phase === 'scan' && !dialoguesFinis)"
+      :blocked="scanBloque"
       @connected="rfidConnecte = true"
       class="rfidReader"
   />
