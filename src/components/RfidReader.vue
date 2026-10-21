@@ -3,10 +3,10 @@
 
     <button v-if="!connected" @click="connectArduino">Connecter l'Arduino</button>
 
-<!--    historique mais a 1 seul élement (le plus récent) -->
-<!--    <div v-if="lastUid" class="result">-->
-<!--      <strong>{{ lastScanSource === 'barcode' ? 'Dernier code scanné' : 'Dernier UID reçu' }} :</strong> {{ lastUid }}-->
-<!--    </div>-->
+    <!--    historique mais a 1 seul élement (le plus récent) -->
+    <!--    <div v-if="lastUid" class="result">-->
+    <!--      <strong>{{ lastScanSource === 'barcode' ? 'Dernier code scanné' : 'Dernier UID reçu' }} :</strong> {{ lastUid }}-->
+    <!--    </div>-->
 
     <!-- Les composants enfants -->
     <div v-if="mode === 'info'">
@@ -30,7 +30,7 @@
       />
     </div>
 
-    <code-bare-reader @scan="handleBarcodeScan"></code-bare-reader>
+    <code-bare-reader ref="barcodeReader" :blocked="blocked"></code-bare-reader>
 
     <div v-if="history.length" class="history">
       <h3>Historique</h3>
@@ -68,15 +68,24 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
+import {ref, computed, onMounted, onBeforeUnmount, nextTick, watch} from 'vue'
 import AnalyseCarte from "./analyseCarte.vue"
 import DefendreCarte from "./défendreCarte.vue"
 import CodeBareReader from "./codeBareReader.vue"
 
 // NOUVEAU : événements envoyés à la page parente
-//  - 'scan'      : un UID / code a été scanné (Arduino OU code-barres)
+//  - 'scan'      : un UID a été scanné (Arduino)
 //  - 'connected' : l'Arduino est connecté (manuellement ou automatiquement)
 const emit = defineEmits(['scan', 'connected'])
+
+const props = defineProps({
+  // true pendant les dialogues (transmis par la page parente)
+  blocked: {type: Boolean, default: false},
+})
+
+watch(() => props.blocked, (b) => console.log('blocked =', b), { immediate: true })
+
+const barcodeReader = ref(null)
 
 const connected = ref(false)
 const lastUid = ref('')
@@ -139,13 +148,11 @@ async function chooseDefendre() {
 }
 
 function handleNewUid(uid, source = 'rfid') {
-  const isBarcode = /^\d{13}$/.test(String(uid).trim())
+  // Pas d'UID, ou dialogue en cours : la carte est ignorée
+  if (!uid || props.blocked) return
 
-  if (isBarcode) {
-    handleBarcodeScan(String(uid).trim())
-    return
-  }
-  if (!uid) return
+  barcodeReader.value?.close() // une carte est scannée (bonne ou fausse) : la pop-up se ferme
+
   lastUid.value = uid
   lastScanSource.value = source
   history.value.unshift(uid)
@@ -158,18 +165,8 @@ function handleNewUid(uid, source = 'rfid') {
   emit('scan', uid, source)
 }
 
-// "Pulse" qui déclenche l'ouverture directe du modal détail dans AnalyseCarte
-// (au lieu de juste montrer les boutons Info/Jouer). Utilisé UNIQUEMENT pour
-// les scans via CodeBareReader (code-barres), pas pour l'Arduino.
+// Utilisé par AnalyseCarte (prop :open-detail-pulse), non modifié
 const openDetailPulse = ref(0)
-
-// Appelé sur un scan venant de CodeBareReader (code-barres) : traite le scan
-// normalement, PUIS déclenche l'ouverture directe du détail de la carte.
-async function handleBarcodeScan(uid) {
-  handleNewUid(uid, 'barcode')
-  await nextTick() // attend que AnalyseCarte ait bien reçu le nouvel uid
-  openDetailPulse.value++
-}
 
 // --- CONNEXION ARDUINO (WEB SERIAL API) ---
 async function openAndStart(chosenPort) {
@@ -177,7 +174,7 @@ async function openAndStart(chosenPort) {
 
   // Ouvrir le port uniquement s'il est fermé
   if (!port.readable || !port.writable) {
-    await port.open({ baudRate: 9600 })
+    await port.open({baudRate: 9600})
   }
 
   connected.value = true
@@ -221,11 +218,11 @@ onMounted(() => {
 
 async function readLoop() {
   const decoder = new TextDecoderStream()
-  port.readable.pipeTo(decoder.writable)
+  port.readable.pipeTo(decoder.writable) // SANS await : il ne se termine qu'à la fermeture du port
   reader = decoder.readable.getReader()
   let buffer = ''
   while (keepReading) {
-    const { value, done } = await reader.read()
+    const {value, done} = await reader.read()
     if (done) break
     buffer += value
     if (buffer.includes('\n')) {
@@ -238,8 +235,10 @@ async function readLoop() {
 
 onBeforeUnmount(async () => {
   keepReading = false
-  if (reader) await reader.cancel().catch(() => {})
-  if (port) await port.close().catch(() => {})
+  if (reader) await reader.cancel().catch(() => {
+  })
+  if (port) await port.close().catch(() => {
+  })
 })
 </script>
 

@@ -1,7 +1,5 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { supabase } from '../lib/supabase'
-import TestSupabase from '../lib/TestSupabase.vue'
 
 const NB_AFFICHES = 10
 
