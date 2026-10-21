@@ -3,10 +3,10 @@
 
     <button v-if="!connected" @click="connectArduino">Connecter l'Arduino</button>
 
-<!--    historique mais a 1 seul élement (le plus récent) -->
-<!--    <div v-if="lastUid" class="result">-->
-<!--      <strong>{{ lastScanSource === 'barcode' ? 'Dernier code scanné' : 'Dernier UID reçu' }} :</strong> {{ lastUid }}-->
-<!--    </div>-->
+    <!--    historique mais a 1 seul élement (le plus récent) -->
+    <!--    <div v-if="lastUid" class="result">-->
+    <!--      <strong>{{ lastScanSource === 'barcode' ? 'Dernier code scanné' : 'Dernier UID reçu' }} :</strong> {{ lastUid }}-->
+    <!--    </div>-->
 
     <!-- Les composants enfants -->
     <div v-if="mode === 'info'">
@@ -35,7 +35,7 @@
     <div v-if="history.length" class="history">
       <h3>Historique</h3>
       <ul>
-        <li v-for="(uid, index) in history" :key="index">{{ uid }}</li>
+        <li v-for="uid in (history.length > 10 ? 10 : history.length)">{{ history[uid - 1] }}</li> <!-- le +1 est ajouté car uid commence au chiffre 1 et pas à 0 -->
       </ul>
     </div>
 
