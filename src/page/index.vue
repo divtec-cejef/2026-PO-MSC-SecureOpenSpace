@@ -1,56 +1,27 @@
 <script setup>
-import {ref} from 'vue'
-import {useRouter} from 'vue-router'
+import { useRouter } from 'vue-router'
 import imgTest from '../img/imgTest.jpg'
-import Timer from '../components/timer.vue'
 
-const timerRef = ref(null)
+const router = useRouter()
 
 function jouer() {
   console.log('Bouton Jouer cliqué')
-
-  // Démarre le timer local (composant Timer de cette page)
-  timerRef.value?.demarrer()
-
-  // Demande à App.vue de démarrer son propre timer, si besoin
-  emit('jouer')
-
-  // Ensuite on va sur la page testTuto
+  // Le minuteur est lancé par la page gameplay
   router.push('/gameplay')
 }
 
 function score() {
   console.log('Bouton Score cliqué')
-
-  // Aller sur la page Scoreboard
   router.push('/Scoreboard')
 }
 
 function credit() {
   console.log('Bouton Credit cliqué')
-
-  // Aller sur la page credit
   router.push('/credit')
 }
-const router = useRouter()
-
-const emit = defineEmits(['jouer'])
-
-// function jouer() {
-//   console.log('Bouton Jouer cliqué')
-//
-//   // Demande à App.vue de démarrer le timer
-//   emit('jouer')
-//
-//   // Ensuite on va sur la page testTuto
-//   router.push('/testTuto')
-//}
 </script>
 
 <template>
-
-  <Timer ref="timerRef"/>
-
   <v-img
       :src="imgTest"
       height="400"
@@ -74,10 +45,8 @@ const emit = defineEmits(['jouer'])
       <button class="text-white-text-center-credits" @click="credit">
         Crédit
       </button>
-
     </div>
   </v-img>
-
 </template>
 
 <style scoped>
@@ -108,24 +77,13 @@ button.text-white-text-center-jouer {
   margin-top: 100px;
 }
 
-button.text-white-text-center-jouer:hover {
-  background: #ffffff;
-  color: black;
-}
-
-button.text-white-text-center-score {
-  margin-bottom: 25px;
-}
-
-button.text-white-text-center-score:hover {
-  background: #ffffff;
-  color: black;
-}
-
+button.text-white-text-center-score,
 button.text-white-text-center-credits {
   margin-bottom: 25px;
 }
 
+button.text-white-text-center-jouer:hover,
+button.text-white-text-center-score:hover,
 button.text-white-text-center-credits:hover {
   background: #ffffff;
   color: black;
