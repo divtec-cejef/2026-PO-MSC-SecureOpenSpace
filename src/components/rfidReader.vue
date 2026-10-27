@@ -26,7 +26,7 @@
           v-model:wrong-attempts="wrongAttempts"
           v-model:attack="attack"
           v-model:started="started"
-          @log-defense="entry => defensesLog.push(entry)"
+          @log-defense="onLogDefense"
       />
     </div>
 
@@ -39,31 +39,12 @@
       </ul>
     </div>
 
-    <!-- Popups d'erreur et de résumé complet -->
-    <Teleport to="body">
-      <div v-if="showFailPopup" class="modal-backdrop" @click.self="dismissFailPopup">
-        <div class="fail-popup">
-          <button class="fail-popup__close" @click="dismissFailPopup">✕</button>
-          <div class="fail-popup__icon">⚠️</div>
-          <h3 class="fail-popup__title">Résumé du round</h3>
-
-          <ul class="fail-popup__list">
-            <li
-                v-for="(entry, index) in lastThreeErrors"
-                :key="index"
-                class="fail-popup__entry fail-popup__entry--wrong"
-            >
-              <span class="fail-popup__entry-icon">❌</span>
-              <div>
-                <strong>{{ entry.cardName }}</strong>
-                <span class="fail-popup__entry-attack"> — contre {{ entry.attackName }}</span>
-                <p class="fail-popup__entry-info">{{ entry.cardInfo }}</p>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </Teleport>
+    <!-- Pop-up de résumé des erreurs (composant dédié) -->
+    <PopupEchec
+        :visible="showFailPopup"
+        :errors="lastThreeErrors"
+        @close="dismissFailPopup"
+    />
   </div>
 </template>
 
@@ -72,6 +53,7 @@ import {ref, computed, onMounted, onBeforeUnmount, nextTick, watch} from 'vue'
 import AnalyseCarte from "./analyseCarte.vue"
 import DefendreCarte from "./défendreCarte.vue"
 import CodeBareReader from "./codeBareReader.vue"
+import PopupEchec from "./popupEchec.vue"
 
 // NOUVEAU : événements envoyés à la page parente
 //  - 'scan'      : un UID a été scanné (Arduino)
@@ -122,6 +104,15 @@ watch(wrongAttempts, (val) => {
 
 function dismissFailPopup() {
   showFailPopup.value = false
+}
+
+// Appelé à chaque défense jouée (via l'événement 'log-defense' de DefendreCarte).
+// Si la bonne carte est scannée, la pop-up d'échec se ferme.
+function onLogDefense(entry) {
+  defensesLog.value.push(entry)
+  if (entry.correct) {
+    showFailPopup.value = false
+  }
 }
 
 const lastThreeErrors = computed(() =>
@@ -263,30 +254,12 @@ button:hover {
   background: #e0e0e0;
 }
 
-.status {
-  color: green;
-  font-weight: bold;
-}
-
 .result {
   margin-top: 1rem;
   padding: 0.8rem;
   background: #eafbea;
   border: 1px solid #b6e6b6;
   border-radius: 6px;
-}
-
-.current-attack-banner {
-  margin-top: 1rem;
-  padding: 0.6rem 0.8rem;
-  background: #fdecea;
-  border: 1px solid #e6b6b6;
-  border-radius: 6px;
-  font-size: 0.95rem;
-}
-
-.final-popup-btn {
-  margin-top: 1rem;
 }
 
 .history {
@@ -310,135 +283,5 @@ button:hover {
   margin: auto 1rem;
   padding: 0.3rem 0;
   border-bottom: 1px solid #eee;
-}
-
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(2px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 1rem;
-}
-
-.fail-popup {
-  position: relative;
-  background: linear-gradient(160deg, #fff5f5, #fdeaea);
-  border: 1px solid #f0b8b8;
-  border-radius: 16px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-  padding: clamp(1.5rem, 6vw, 2.5rem) clamp(1.25rem, 6vw, 2rem);
-  width: min(92vw, 420px);
-  max-height: 85vh;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  animation: fail-popup-in 0.25s ease-out;
-}
-
-.fail-popup__title {
-  margin: 0.6rem 0 1rem;
-  font-size: 1.1rem;
-  color: #7a3b3b;
-}
-
-.fail-popup__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.fail-popup__entry {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.6rem 0.7rem;
-  border-radius: 8px;
-  text-align: left;
-  font-size: 0.85rem;
-  background: white;
-  border: 1px solid #f0d0d0;
-}
-
-.fail-popup__entry--correct {
-  border-color: #b6e6b6;
-  background: #f3fbf3;
-}
-
-.fail-popup__entry--wrong {
-  border-color: #e6cfb6;
-  background: #fdf6ee;
-}
-
-.fail-popup__entry-icon {
-  flex-shrink: 0;
-  font-size: 1rem;
-}
-
-.fail-popup__entry-attack {
-  font-weight: normal;
-  color: #666;
-  font-size: 0.8rem;
-}
-
-.fail-popup__entry-info {
-  margin: 0.2rem 0 0;
-  color: #555;
-  font-size: 0.8rem;
-}
-
-.fail-popup__empty {
-  color: #888;
-  font-size: 0.9rem;
-  margin: 0.5rem 0 0;
-}
-
-.fail-popup__close {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
-  width: 2rem;
-  height: 2rem;
-  border: none;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.06);
-  color: #7a3b3b;
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-
-.fail-popup__close:hover {
-  background: rgba(0, 0, 0, 0.12);
-}
-
-.fail-popup__icon {
-  font-size: clamp(2.5rem, 10vw, 3.5rem);
-  line-height: 1;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
-}
-
-@keyframes fail-popup-in {
-  from {
-    opacity: 0;
-    transform: scale(0.85) translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
 }
 </style>
