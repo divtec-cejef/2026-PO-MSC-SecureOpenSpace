@@ -7,7 +7,7 @@
       "- Vérifier l'adresse de l'expéditeur.",
       "- Ne pas cliquer immédiatement sur un lien reçu.",
       "- Vérifier l'URL du site.",
-      "- Ne jamais communiquer ses mots de passe ou ses données sensibles par e-mail.",
+      "- Ne jamais communiquer ses mots de passe/ses données.",
       "- Se méfier des messages qui créent un sentiment d'urgence."
     ]
   },
@@ -16,11 +16,11 @@
     "description": "Cette carte permet d´analyser le système afin de prévenir avant qu'une attaque ne survienne. \n",
     "principe": "Utiliser un antivirus ou une solution de sécurité capable de détecter, bloquer et supprimer les logiciels malveillants.",
     "protection": [
-      "- Analyse les fichiers.",
-      "- Analyse le comportement de l'utilisation des ressources.",
+      "- Analyser les fichiers.",
+      "- Analyser le comportement de l'utilisation des ressources.",
       "- Bloquer l'accès à certaines application.",
-      "- Bloque l'exécution des certaines applications/tâches.",
-      "- Alerte en cas de problème quelconque. "
+      "- Bloquer l'exécution des certaines applications/tâches.",
+      "- Alerter en cas de problème quelconque. "
     ]
   },
   "Ransomware": {
@@ -28,11 +28,11 @@
     "description": "Cette carte permet d´analyser le système afin de prévenir avant qu'une attaque ne survienne.",
     "principe": "Créer régulièrement des copies des données importantes et les conserver dans un endroit séparé du système principal.",
     "protection": [
-      "- Conservation de plusieurs versions des fichiers afin de pouvoir revenir à un état antérieur.",
-      "- Stockage des sauvegardes sur un emplacement séparé du système principal.",
-      "- Protection des sauvegardes contre la suppression et/ou le chiffrement des données.",
-      "- Vérification régulière des sauvegardes pour être sur qu'elles fonctionnes.",
-      "- Préservation des données importantes."
+      "- Conserver plusieurs sauvegardes pour revenir en arrière.",
+      "- Stocker des sauvegardes à plusieurs endroits.",
+      "- Protéger les sauvegardes contre le chiffrement.",
+      "- Vérifier les sauvegardes pour être sûr qu'elles fonctionnes.",
+      "- Préserver les données importantes."
     ]
   },
   "DDoS": {
@@ -40,11 +40,11 @@
     "description": "Cette carte permet de limiter le nombre de requête possible à la minute pour une adresse IP.",
     "principe": "Limiter le nombre de requêtes qu'un utilisateur ou une adresse IP peut envoyer à un serveur pendant une période donnée, pour éviter la saturation.",
     "protections": [
-      "- Limitation du nombre de requêtes autorisées par minute pour une adresse IP.",
-      "- Détection des comportements anormaux ou d’un nombre excessif de requêtes.",
-      "- Blocage ou ralentissement temporaire des adresses IP dépassant la limite définie.",
-      "- Mise en place d’un seuil adapté au fonctionnement normal du service.",
-      "- Surveillance du trafic afin d’identifier rapidement une éventuelle attaque."
+      "- Limiter les requêtes par minute pour une adresse IP.",
+      "- Détecter le nombre de requêtes exessif.",
+      "- Bloquer temporairement les adresses IP dépassant la limite.",
+      "- Mettre en place un seuil au fonctionnement du service.",
+      "- Surveiller le trafic afin d’identifier une éventuelle attaque."
     ]
   },
   "Brute force": {
@@ -52,11 +52,11 @@
     "description": "Cette carte permet de mettre des mots de passe fort dans toutes l'entreprise ainsi que l'authentification multifacteur.",
     "principe": "Utiliser un mot de passe long, difficile à deviner et différent pour chaque compte, puis ajouter une authentification multifacteur (MFA).",
     "protection": [
-      "- Renforcement des mots de passe.",
-      "- Ajout d'une vérification supplémentaire.",
-      "- Limitation des tentatives de connexion.",
-      "- Protection des comptes utilisateurs.",
-      "- Alerte en cas de tentative suspecte."
+      "- Renforcer les mots de passe.",
+      "- Ajouter une vérification supplémentaire.",
+      "- Limiter les tentatives de connexion.",
+      "- Portéger les comptes utilisateurs.",
+      "- Alerter en cas de tentative suspecte."
     ]
   },
   "Man-in-the-Middle": {
@@ -66,9 +66,9 @@
     "protection": [
       "- Éviter les liens avec du HTTP.",
       "- Éviter les adresses IP statiques si ce n'est pas nécessaire.",
-      "- Sécuriser la transmission des messages (cryptage des messages).",
-      "- Alerte en cas de connexion suspecte.",
-      "- Vérification de la sécurité des connexions."
+      "- Sécuriser la transmission des messages.",
+      "- Alerter en cas de connexion suspecte.",
+      "- Vérifier la sécurité des connexions."
     ]
   },
   "SQLi": {
@@ -76,11 +76,11 @@
     "description": "Cette carte permet de sécuriser les sites web contre les requêtes ou données malveillantes.",
     "principe": "Sécuriser les applications web afin que les données fournies par les utilisateurs ne puissent pas être interprétées comme du code ou des commandes.",
     "protection": [
-      "- Vérification des données saisies.",
-      "- Contrôle des requêtes envoyées.",
-      "- Protection des bases de données.",
-      "- Blocage des comportements suspects.",
-      "- Alerte en cas d’activité inhabituelle."
+      "- Vérifier les données saisies.",
+      "- Contrôler les requêtes envoyées.",
+      "- Protéger les bases de données.",
+      "- Bloquer les comportements suspects.",
+      "- Alerter en cas d’activité inhabituelle."
     ]
   },
   "Vol de données": {
@@ -88,11 +88,11 @@
     "description": "Cette carte permet de sécuriser les données, aussi bien physiquement que numériquement.",
     "principe": "Sécuriser les applications web afin que les données fournies par les utilisateurs ne puissent pas être interprétées comme du code ou des commandes.",
     "protection": [
-      "- Contrôle de l'accès aux données.",
-      "- Protection des données sensibles.",
-      "- Sécurisation des supports de stockage.",
-      "- Limitation des accès non autorisés.",
-      "- Alerte en cas d'activité suspecte."
+      "- Contrôler les accès aux données.",
+      "- Protéger les données sensibles.",
+      "- Sécurisé les supports de stockage.",
+      "- Limiter les accès non autorisés.",
+      "- Alerter en cas d'activité suspecte."
     ]
   }
 }

@@ -7,17 +7,19 @@
 
           <div v-if="card" class="carte" :key="scannedCode">
             <h2><strong>{{ card.name }}</strong></h2>
+            <hr/>
+            <h3>Utilisation</h3>
             <p v-if="card.info" class="texte">{{ card.info }}</p>
 
             <div v-if="extraDetail" class="details">
               <hr/>
-              <h3>{{ extraDetail.name }}</h3>
+<!--              <h3>{{ extraDetail.name }}</h3>-->
 
-              <p>{{ extraDetail.description }}</p>
-              <hr/>
-              <h4>Principe</h4>
-              <p>{{ extraDetail.principe }}</p>
-              <hr/>
+<!--              <p>{{ extraDetail.description }}</p>-->
+<!--              <hr/>-->
+<!--              <h4>Principe</h4>-->
+<!--              <p>{{ extraDetail.principe }}</p>-->
+<!--              <hr/>-->
               <h4>Protections</h4>
               <ul>
                 <li v-for="(p, i) in extraDetail.protections" :key="i">{{ p }}</li>

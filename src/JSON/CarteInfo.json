@@ -3,56 +3,56 @@
     "name": "Vérification des messages",
     "counters": "Phishing",
     "info": "Cette carte permet de contrer l'attaque Fishing. Cette attaque est principalement centrée sur les mails.",
-    "hint": "Cherche la carte qui parle de mails malveillants.",
+    "hint": "Il faut toujours vérifier le contenu des mails.",
     "codeBarre": "5849721584629"
   },
   "a3d75b3": {
     "name": "Activer un antivirus",
     "counters": "Cheval de troie",
     "info": "Cette carte permet d´analyser le système afin de prévenir avant qu'une attaque ne survienne.",
-    "hint": "Cherche la carte liée à l'activation d'un antivirus.",
+    "hint": "Le comportement des ordinateurs est hors norme.",
     "codeBarre": "9874157321896"
   },
   "f375983": {
     "name": "Restauration de sauvegarde",
     "counters": "Ransomware",
     "info": "Cette carte permet de restaurer une sauvegarde, faite automatiquement, afin de retrouver un état des données stable.",
-    "hint": "Cherche la carte liée à la réstoration de sauvegarde.",
+    "hint": "Remonter dans le temps c'est pas impossible Marty !",
     "codeBarre": "4575057851081"
   },
   "43f1583": {
     "name": "Limitation de requêtes",
     "counters": "DDoS",
     "info": "Cette carte permet de contrer l'attaque DDoS. Cette attaque envoie des requêtes sans interruption, ce qui peut perturber le trafic.",
-    "hint": "Cherche la carte liée à la limitation de requêtes.",
+    "hint": "Ma commande à du mal à s'envoyer...",
     "codeBarre": "8751589721887"
   },
   "93cfe8a": {
     "name": "MDP forts et MFA",
     "counters": "Brut Force",
     "info": "Cette carte permet de mettre des mots de passe fort dans toutes l'entreprise ainsi que l'authentification multifacteur.",
-    "hint": "Cherche la carte liée à la MFA.",
+    "hint": "Mon post-hit n'est plus à jour ?",
     "codeBarre": "2458854671255"
   },
   "d3df2eb": {
     "name": "Connexion sécurisé (HTTPS/VPN)",
     "counters": "Man-int-the-Middle",
     "info": "Cette carte permet de sécuriser les connexions et les échanges de données.",
-    "hint": "Cherche la carte liée à la connexion sécurisé.",
+    "hint": "Le parefeu bloque ce site.",
     "codeBarre": "1233548945598"
   },
   "2323532": {
     "name": "Protection des sites web",
-    "counters": "SQLi",
+    "counters": "Injection SQL",
     "info": "Cette carte permet de sécuriser les sites web contre les requêtes ou données malveillantes.",
-    "hint": "Cherche la carte liée à la protection des sites web.",
+    "hint": "Y'a une limite de caractères pour l'e-mail.",
     "codeBarre": "1946753214860"
   },
   "d3a89b3": {
     "name": "Protection des données",
     "counters": "Vol de données",
     "info": "Cette carte permet de sécuriser les données, aussi bien physiquement que numériquement.",
-    "hint": "Cherche la carte liée à la potection des données.",
+    "hint": "Cerbers ne sera pas d'une grande utilité...",
     "codeBarre": "5874465248919"
   }
 }
