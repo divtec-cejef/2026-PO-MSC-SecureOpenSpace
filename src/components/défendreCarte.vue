@@ -21,13 +21,13 @@
           ✅ Bonne défense ! Carte "{{ correctCardName }}" validée.
         </p>
         <p v-else class="result--error">
-          ❌ Ça ne semble pas être la bonne défense.
+          ❌ Ça ne semble pas être la bonne défense. ❌
         </p>
       </div>
 
       <!-- Indice après 2 mauvais scans -->
       <div v-if="attack && wrongAttempts >= 2 && !isCorrect" class="hint">
-        💡 Indice : {{ attack.hint }}
+        💡Indice : {{ attack.hint }}
       </div>
       <!-- Ouvre la pop up finale à tout moment -->
       <button class="final-popup-btn" @click="showFinalPopup = true">Pop up final</button>
@@ -297,7 +297,6 @@ button:hover {
   background: #eaf2fb;
   border: 1px solid #b6d0e6;
   border-radius: 6px;
-  font-style: italic;
 }
 .final-popup-btn {
   margin-top: 1rem;
