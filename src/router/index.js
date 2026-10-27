@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import index from '../page/index.vue'
 import Gameplay from '../page/gameplay.vue'
-import Scoreboard from '../page/Scoreboard.vue'
+import Scoreboard from '../page/scoreboard.vue'
 
 const router = createRouter({
     history: createWebHistory(),

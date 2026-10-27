@@ -1,12 +1,24 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import PopUpFinal from '../components/popUpFinal.vue'
+import { defensesLog, resumeAAfficher } from '../components/partie.js'
 
 const NB_AFFICHES = 10
+
+// Pendant combien de secondes le résumé de fin de partie ne peut pas être fermé
+const DUREE_VERROU_RESUME = 4
 
 const scores = ref([])
 const erreur = ref('')
 const chargement = ref(true)
 const dernierId = ref(null) // pour mettre en avant la ligne qui vient d'arriver
+
+// --- Résumé de fin de partie ---
+// On arrive ici juste après une partie terminée (temps écoulé OU dernière
+// attaque contrée) : on affiche le résumé. Le drapeau est remis à false tout
+// de suite, donc le résumé ne réapparaît pas si on revient plus tard sur la page.
+const showResume = ref(resumeAAfficher.value)
+resumeAAfficher.value = false
 
 let channel = null
 let timerSurbrillance = null
@@ -116,6 +128,13 @@ onUnmounted(() => {
         <strong class="ligne__score">{{ formaterScore(joueur.score) }}</strong>
       </li>
     </TransitionGroup>
+
+    <!-- Résumé de fin de partie : impossible à fermer pendant les premières secondes -->
+    <PopUpFinal
+        v-model="showResume"
+        :entries="defensesLog"
+        :lock-seconds="DUREE_VERROU_RESUME"
+    />
   </main>
 </template>
 

@@ -2,9 +2,9 @@
   <div v-if="attack" class="defendre-carte">
     <h3>{{ attack.name }}</h3>
 
-<!--    <p v-if="started" class="debug">  -->
-<!--      Debug — uid : "{{ uid }}" | attackIndex : {{ attackIndex }} | pris en compte : "{{ currentScanUid }}" | attendu : "{{ attack?.correctUid }}"  -->
-<!--    </p>  -->
+    <!--    <p v-if="started" class="debug">  -->
+    <!--      Debug — uid : "{{ uid }}" | attackIndex : {{ attackIndex }} | pris en compte : "{{ currentScanUid }}" | attendu : "{{ attack?.correctUid }}"  -->
+    <!--    </p>  -->
 
     <button v-if="!started" @click="startChallenge">Commencer le défi</button>
 
@@ -29,13 +29,22 @@
       <div v-if="attack && wrongAttempts >= 2 && !isCorrect" class="hint">
         💡 Indice : {{ attack.hint }}
       </div>
+      <!-- Ouvre la pop up finale à tout moment -->
+      <button class="final-popup-btn" @click="showFinalPopup = true">Pop up final</button>
     </template>
   </div>
+
+  <!-- Pop up finale : voir PopupFinal.vue (erreurs regroupées par attaque).
+       Placée en dehors du bloc ci-dessus pour rester affichée même si
+       l'attaque change ou disparaît pendant qu'elle est ouverte. -->
+  <PopUpFinal v-model="showFinalPopup" :entries="defensesLog" />
 </template>
 
 <script setup>
 import { ref, computed, watch, onMounted, inject } from 'vue'
 import cards from '../JSON/CarteInfo.json'
+import PopUpFinal from './popUpFinal.vue'
+import { defensesLog } from './partie.js'
 
 // L'UID vient du parent (RfidReader.vue), qui est SEUL à se connecter à l'Arduino.
 // Ce composant ne se connecte jamais lui-même au port série.
@@ -147,6 +156,14 @@ const wrongAttempts = computed({
 // Dernier uid pris en compte comme "nouvelle lecture" pour l'attaque en cours
 const currentScanUid = ref(saved?.currentScanUid ?? '')
 
+// --- Pop up finale ---------------------------------------------------------------
+// defensesLog (importé de composables/partie.js) enregistre chaque défense jouée :
+// { attackName, cardName, correctCardName, cardInfo, correct }
+// Il est partagé, donc la page Scoreboard peut le lire à la fin de la partie.
+
+// Pop up déclenchable à tout moment via le bouton "Pop up final".
+const showFinalPopup = ref(false)
+
 function startChallenge() {
   started.value = true
 }
@@ -162,13 +179,19 @@ function judgeScan(scannedUid, wrongBase) {
   currentScanUid.value = scannedUid
   const wasCorrect = scannedUid === attack.value.correctUid
   const scannedCard = cards[scannedUid] || null
+  const correctCard = cards[attack.value.correctUid] || null
 
-  emit('log-defense', {
+  const entry = {
     attackName: attack.value.name,
     cardName: scannedCard?.name || 'Carte inconnue',
+    correctCardName: correctCard?.name || 'Carte inconnue',
     cardInfo: scannedCard?.info || '',
     correct: wasCorrect
-  })
+  }
+
+  // Garde la défense dans le log de la pop up finale, et prévient le parent.
+  defensesLog.value.push(entry)
+  emit('log-defense', entry)
 
   if (wasCorrect) {
     // Attaque réussie : on oublie l'état, le prochain défi repartira de zéro.
@@ -215,7 +238,9 @@ function isCorrectRead() {
 }
 
 const isCorrect = computed(() => isCorrectRead())
-const correctCardName = computed(() => attack.value?.name || '')
+
+// Nom de la bonne carte (champ "name" du JSON), pas le nom de l'attaque.
+const correctCardName = computed(() => cards[attack.value?.correctUid]?.name || '')
 </script>
 
 <style scoped>
@@ -273,5 +298,8 @@ button:hover {
   border: 1px solid #b6d0e6;
   border-radius: 6px;
   font-style: italic;
+}
+.final-popup-btn {
+  margin-top: 1rem;
 }
 </style>

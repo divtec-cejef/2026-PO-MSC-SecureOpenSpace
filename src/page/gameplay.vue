@@ -1,19 +1,25 @@
 <script setup>
 import Dialogue from "../components/dialogue.vue";
-import RfidReader from "../components/RfidReader.vue";
+import RfidReader from "../components/rfidReader.vue";
 import Timer from "../components/timer.vue";
 import { ref, computed, provide, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import dialogueJeu from "../JSON/dialogues.json"
+import { nouvellePartie, terminerPartie } from "../components/partie.js"
 
 const router = useRouter()
+
+// Nouvelle partie : on repart d'un historique de défenses vide
+nouvellePartie()
 
 // --- Minuteur de la partie ---
 const timerRef = ref(null)
 
-// Appelé par le Timer quand il arrive à 00:00
+// Fin de partie (temps écoulé OU dernière attaque contrée) : on marque la
+// partie comme terminée (le Scoreboard affichera alors le résumé), puis on y va.
 function finDePartie() {
   // Ici tu peux enregistrer le score dans Supabase (avec await) avant la redirection
+  terminerPartie()
   router.push('/Scoreboard')
 }
 
@@ -68,9 +74,9 @@ function onAttackFinished() {
     phase.value = 'dialogue'
   } else {
     dialoguesFinis.value = true
-    // Partie gagnée avant la fin du temps : décommente pour aller au Scoreboard
-    // timerRef.value?.arreter()
-    // router.push('/Scoreboard')
+    // Partie gagnée avant la fin du temps : on arrête le minuteur et on va au Scoreboard
+    timerRef.value?.arreter()
+    finDePartie()
   }
 }
 
