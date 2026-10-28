@@ -1,50 +1,55 @@
 <template>
-  <div v-if="attack" class="defendre-carte">
-    <h3>{{ attack.name }}</h3>
+  <div v-if="attack">
 
-    <!--    <p v-if="started" class="debug">  -->
-    <!--      Debug — uid : "{{ uid }}" | attackIndex : {{ attackIndex }} | pris en compte : "{{ currentScanUid }}" | attendu : "{{ attack?.correctUid }}"  -->
-    <!--    </p>  -->
+    <p class="recapitulatif"> {{recapAttaque}} </p>
 
-    <button v-if="!started" @click="startChallenge">Commencer le défi</button>
+    <div class="defendre-carte">
+      <h3>{{ attack.name }}</h3>
 
-    <template v-if="started">
+      <!--    <p v-if="started" class="debug">  -->
+      <!--      Debug — uid : "{{ uid }}" | attackIndex : {{ attackIndex }} | pris en compte : "{{ currentScanUid }}" | attendu : "{{ attack?.correctUid }}"  -->
+      <!--    </p>  -->
 
-      <div v-if="attack" class="attack-box">
-        <p>{{ attack.info }}</p>
-      </div>
+      <button v-if="!started" @click="startChallenge">Commencer le défi</button>
 
-      <!-- Résultat du scan (s'affiche uniquement lorsqu'une carte est scannée) -->
-      <div v-if="currentScanUid && attack" class="result">
-        <!-- ajout du message de réussite quand la carte est correcte -->
-        <p v-if="isCorrect" class="result--success">
-          ✅ Bonne défense ! Carte "{{ correctCardName }}" validée.
-        </p>
-        <p v-else class="result--error">
-          ❌ Ça ne semble pas être la bonne défense. ❌
-        </p>
-      </div>
+      <template v-if="started">
 
-      <!-- Indice après 2 mauvais scans -->
-      <div v-if="attack && wrongAttempts >= 2 && !isCorrect" class="hint">
-        💡Indice : {{ attack.hint }}
-      </div>
-      <!-- Ouvre la pop up finale à tout moment -->
-      <button class="final-popup-btn" @click="showFinalPopup = true">Pop up final</button>
-    </template>
+        <div v-if="attack" class="attack-box">
+          <p>{{ attack.info }}</p>
+        </div>
+
+        <!-- Résultat du scan (s'affiche uniquement lorsqu'une carte est scannée) -->
+        <div v-if="currentScanUid && attack" class="result">
+          <!-- ajout du message de réussite quand la carte est correcte -->
+          <p v-if="isCorrect" class="result--success">
+            ✅ Bonne défense ! Carte "{{ correctCardName }}" validée.
+          </p>
+          <p v-else class="result--error">
+            ❌ Ça ne semble pas être la bonne défense.
+          </p>
+        </div>
+
+        <!-- Indice après 2 mauvais scans -->
+        <div v-if="attack && wrongAttempts >= 2 && !isCorrect" class="hint">
+          💡 Indice : {{ attack.hint }}
+        </div>
+        <!-- Ouvre la pop up finale à tout moment -->
+        <button class="final-popup-btn" @click="showFinalPopup = true">Pop up final</button>
+      </template>
+    </div>
   </div>
 
   <!-- Pop up finale : voir PopupFinal.vue (erreurs regroupées par attaque).
        Placée en dehors du bloc ci-dessus pour rester affichée même si
        l'attaque change ou disparaît pendant qu'elle est ouverte. -->
-  <PopUpFinal v-model="showFinalPopup" :entries="defensesLog" />
+  <PopUpFinal v-model="showFinalPopup" :entries="defensesLog"/>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, inject } from 'vue'
+import {ref, computed, watch, onMounted, inject} from 'vue'
 import cards from '../JSON/CarteInfo.json'
 import PopUpFinal from './popUpFinal.vue'
-import { defensesLog } from './partie.js'
+import {defensesLog} from './partie.js'
 
 // L'UID vient du parent (RfidReader.vue), qui est SEUL à se connecter à l'Arduino.
 // Ce composant ne se connecte jamais lui-même au port série.
@@ -84,18 +89,19 @@ const emit = defineEmits(['update:wrongAttempts', 'update:attack', 'update:start
 
 // Scénarios ordonnés correspondant aux étapes du dialogue
 const scenarios = [
-  { attaque: 'Phishing', uid: '864976f7' },
-  { attaque: 'Cheval de troie', uid: 'a3d75b3' },
-  { attaque: 'Ransomware', uid: 'f375983' },
-  { attaque: 'DDoS', uid: '43f1583' },
-  { attaque: 'Brut Force', uid: '93cfe8a' },
-  { attaque: 'Man-in-the-Middle', uid: 'd3df2eb' },
-  { attaque: 'SQLi', uid: '2323532' },
-  { attaque: 'Vol de données', uid: 'd3a89b3' }
+  {attaque: 'Phishing', uid: '864976f7'},
+  {attaque: 'Cheval de troie', uid: 'a3d75b3'},
+  {attaque: 'Ransomware', uid: 'f375983'},
+  {attaque: 'DDoS', uid: '43f1583'},
+  {attaque: 'Brut Force', uid: '93cfe8a'},
+  {attaque: 'Man-in-the-Middle', uid: 'd3df2eb'},
+  {attaque: 'SQLi', uid: '2323532'},
+  {attaque: 'Vol de données', uid: 'd3a89b3'}
 ]
 
 const attackIndex = inject('attackIndex', ref(-1))
-const attackFinished = inject('attackFinished', () => {})
+const attackFinished = inject('attackFinished', () => {
+})
 
 function buildAttack(i) {
   if (i < 0) return null
@@ -241,6 +247,8 @@ const isCorrect = computed(() => isCorrectRead())
 
 // Nom de la bonne carte (champ "name" du JSON), pas le nom de l'attaque.
 const correctCardName = computed(() => cards[attack.value?.correctUid]?.name || '')
+
+const recapAttaque = computed(() => cards[attack.value?.correctUid]?.recap || "Aucun récap n'a été trouvé.")
 </script>
 
 <style scoped>
@@ -254,15 +262,18 @@ const correctCardName = computed(() => cards[attack.value?.correctUid]?.name || 
   text-align: left;
   font-family: sans-serif;
 }
+
 .defendre-carte h3 {
   margin-top: 0;
   text-align: center;
 }
+
 .debug {
   font-size: 0.8rem;
   color: gray;
   font-family: monospace;
 }
+
 button {
   padding: 0.6rem 1.2rem;
   font-size: 1rem;
@@ -271,26 +282,32 @@ button {
   border: 1px solid #ccc;
   background: #f5f5f5;
 }
+
 button:hover {
   background: #e0e0e0;
 }
+
 .attack-box {
   margin-top: 0.8rem;
   margin-bottom: 0.8rem;
 }
+
 .result {
   margin-top: 0.8rem;
   padding: 0.6rem;
   border-radius: 6px;
 }
+
 .result--success {
   background: #eafbea;
   border: 1px solid #b6e6b6;
 }
+
 .result--error {
   background: #fdf3ea;
   border: 1px solid #e6cfb6;
 }
+
 .hint {
   margin-top: 0.8rem;
   padding: 0.6rem;
@@ -298,7 +315,14 @@ button:hover {
   border: 1px solid #b6d0e6;
   border-radius: 6px;
 }
+
 .final-popup-btn {
   margin-top: 1rem;
+}
+
+.recapitulatif {
+  border: 1px solid darkgray;
+  background: blanchedalmond;
+  border-radius: 6px;
 }
 </style>
