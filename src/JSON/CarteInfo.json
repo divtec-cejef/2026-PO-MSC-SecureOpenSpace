@@ -1,93 +1,67 @@
+
 {
   "864976f7": {
-    "name": "Prévention contre les mails malveillants",
-    "counters": "Fishing",
+    "name": "Vérification des messages",
+    "counters": "Phishing",
     "info": "Cette carte permet de contrer l'attaque Fishing. Cette attaque est principalement centrée sur les mails.",
-    "hint": "Cherche la carte qui parle de mails malveillants."
+    "hint": "Cherche la carte qui parle de mails malveillants.",
+    "codeBarre": "5849721584629",
+    "recap": "Une personne du secrétariat a cliqué sur un lien d'un mail mais son compte a été piraté."
+  },
+  "a3d75b3": {
+    "name": "Activer un antivirus",
+    "counters": "Cheval de troie",
+    "info": "Cette carte permet d´analyser le système afin de prévenir avant qu'une attaque ne survienne.",
+    "hint": "Cherche la carte liée à l'activation d'un antivirus.",
+    "codeBarre": "9874157321896",
+    "recap": "Une intrusion a été détecté dans l'infrastructure et les ordinateurs sont entrain de perdre le contrôle."
+  },
+  "f375983": {
+    "name": "Restauration de sauvegarde",
+    "counters": "Ransomware",
+    "info": "Cette carte permet de restaurer une sauvegarde, faite automatiquement, afin de retrouver un état des données stable.",
+    "hint": "Cherche la carte liée à la réstoration de sauvegarde.",
+    "codeBarre": "4575057851081",
+    "recap": "Les données sont entrain de se faire supprimer et de se faire crypter."
   },
   "43f1583": {
     "name": "Limitation de requêtes",
     "counters": "DDoS",
     "info": "Cette carte permet de contrer l'attaque DDoS. Cette attaque envoie des requêtes sans interruption, ce qui peut perturber le trafic.",
-    "hint": "Cherche la carte liée à la limitation de requêtes."
+    "hint": "Cherche la carte liée à la limitation de requêtes.",
+    "codeBarre": "8751589721887",
+    "recap": "Le serveur a un problème."
   },
-
-  "7680298040280": {
-  "name": "Limitation de requêtes test code barre",
-  "counters": "DDoS",
-  "info": "Cette carte permet de contrer l'attaque DDoS. Cette attaque envoie des requêtes sans interruption, ce qui peut perturber le trafic.",
-  "hint": "Cherche la carte liée à la limitation de requêtes."
-},
-  "85437210": {
-    "name": "1",
-    "couters": "",
-    "info": "",
-    "hint": ""
-},
-  "85437227": {
-    "name": "2",
-    "couters": "",
-    "info": "",
-    "hint": ""
+  "93cfe8a": {
+    "name": "MDP forts et MFA",
+    "counters": "Brut Force",
+    "info": "Cette carte permet de mettre des mots de passe fort dans toutes l'entreprise ainsi que l'authentification multifacteur.",
+    "hint": "Cherche la carte liée à la MFA.",
+    "codeBarre": "2458854671255",
+    "recap": "Des employés se plaignent car leur mot de passe ne marche plus."
   },
-  "85437234": {
-    "name": "3",
-    "couters": "",
-    "info": "",
-    "hint": ""
+  "d3df2eb": {
+    "name": "Connexion sécurisé (HTTPS/VPN)",
+    "counters": "Man-int-the-Middle",
+    "info": "Cette carte permet de sécuriser les connexions et les échanges de données.",
+    "hint": "Cherche la carte liée à la connexion sécurisé.",
+    "codeBarre": "1233548945598",
+    "recap": "Un employé a l'impression que quelqu'un intercepte ses communications."
   },
-  "85437241": {
-    "name": "4",
-    "couters": "",
-    "info": "",
-    "hint": ""
+  "2323532": {
+    "name": "Protection des sites web",
+    "counters": "Injection SQL",
+    "info": "Cette carte permet de sécuriser les sites web contre les requêtes ou données malveillantes.",
+    "hint": "Cherche la carte liée à la protection des sites web.",
+    "codeBarre": "1946753214860",
+    "recap": "Un hacker s'est introduit dans la base de donnée."
   },
-  "85437258": {
-    "name": "5",
-    "couters": "",
-    "info": "",
-    "hint": ""
-  },
-  "85437265": {
-    "name": "6",
-    "couters": "",
-    "info": "",
-    "hint": ""
-  },
-  "85437272": {
-    "name": "7",
-    "couters": "",
-    "info": "",
-    "hint": ""
-  },
-  "85437289": {
-    "name": "8",
-    "couters": "",
-    "info": "",
-    "hint": ""
-  },
-  "85437296": {
-    "name": "9",
-    "couters": "",
-    "info": "",
-    "hint": ""
-  },
-  "85437302": {
-    "name": "10",
-    "couters": "",
-    "info": "",
-    "hint": ""
-  },
-  "85437319": {
-    "name": "11",
-    "couters": "",
-    "info": "",
-    "hint": ""
-  },
-  "85437326": {
-    "name": "12",
-    "couters": "",
-    "info": "",
-    "hint": ""
+  "d3a89b3": {
+    "name": "Protection des données",
+    "counters": "Vol de données",
+    "info": "Cette carte permet de sécuriser les données, aussi bien physiquement que numériquement.",
+    "hint": "Cherche la carte liée à la potection des données.",
+    "codeBarre": "5874465248919",
+    "recap": "Une connexion étrange dans les logs a été détecté."
   }
 }

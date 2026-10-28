@@ -1,62 +1,124 @@
 <template>
-  <div class="defendre-carte">
-    <h3>Défi Attaque / Défense</h3>
+  <div v-if="attack">
 
-    <button v-if="!started" @click="startChallenge">Commencer le défi</button>
+    <p class="recapitulatif"> {{recapAttaque}} </p>
 
-    <template v-if="started">
-      <div v-if="attack" class="attack-box">
-        <p><strong>Attaque :</strong> {{ attack.name }}</p>
-        <p><strong>Description :</strong> {{ attack.info }}</p>
+    <div class="defendre-carte">
+      <h3>{{ attack.name }}</h3>
 
-        <button class="new-attack-btn" @click="pickNewAttack">Nouvelle attaque</button>
-      </div>
+      <!--    <p v-if="started" class="debug">  -->
+      <!--      Debug — uid : "{{ uid }}" | attackIndex : {{ attackIndex }} | pris en compte : "{{ currentScanUid }}" | attendu : "{{ attack?.correctUid }}"  -->
+      <!--    </p>  -->
 
-      <!-- Résultat, affiché seulement après avoir cliqué "Jouer la carte" -->
-      <div v-if="played" class="result">
-        <p v-if="resultCorrect" class="result--success">
-          ✅ Bonne défense ! Carte "{{ correctCardName }}" validée.
-        </p>
-        <p v-else class="result--error">
-          ❌ Ça ne semble pas être la bonne défense.
-        </p>
-      </div>
+      <button v-if="!started" @click="startChallenge">Commencer le défi</button>
 
-      <!-- Indice après 2 mauvais scans -->
-      <div v-if="wrongAttempts >= 2 && !resultCorrect" class="hint">
-        💡 Indice : {{ attack.hint }}
-      </div>
-    </template>
+      <template v-if="started">
+
+        <div v-if="attack" class="attack-box">
+          <p>{{ attack.info }}</p>
+        </div>
+
+        <!-- Résultat du scan (s'affiche uniquement lorsqu'une carte est scannée) -->
+        <div v-if="currentScanUid && attack" class="result">
+          <!-- ajout du message de réussite quand la carte est correcte -->
+          <p v-if="isCorrect" class="result--success">
+            ✅ Bonne défense ! Carte "{{ correctCardName }}" validée.
+          </p>
+          <p v-else class="result--error">
+            ❌ Ça ne semble pas être la bonne défense.
+          </p>
+        </div>
+
+        <!-- Indice après 2 mauvais scans -->
+        <div v-if="attack && wrongAttempts >= 2 && !isCorrect" class="hint">
+          💡 Indice : {{ attack.hint }}
+        </div>
+        <!-- Ouvre la pop up finale à tout moment -->
+        <button class="final-popup-btn" @click="showFinalPopup = true">Pop up final</button>
+      </template>
+    </div>
   </div>
+
+  <!-- Pop up finale : voir PopupFinal.vue (erreurs regroupées par attaque).
+       Placée en dehors du bloc ci-dessus pour rester affichée même si
+       l'attaque change ou disparaît pendant qu'elle est ouverte. -->
+  <PopUpFinal v-model="showFinalPopup" :entries="defensesLog"/>
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import {ref, computed, watch, onMounted, inject} from 'vue'
 import cards from '../JSON/CarteInfo.json'
+import PopUpFinal from './popUpFinal.vue'
+import {defensesLog} from './partie.js'
 
 // L'UID vient du parent (RfidReader.vue), qui est SEUL à se connecter à l'Arduino.
-// playTrigger est incrémenté par le parent quand l'utilisateur clique
-// sur "Jouer la carte" dans analyseCarte.vue.
+// Ce composant ne se connecte jamais lui-même au port série.
 const props = defineProps({
   uid: {
     type: String,
     default: ''
   },
-  playTrigger: {
+  scanPulse: {
+    type: String,
+    default: ''
+  },
+  wrongAttempts: {
     type: Number,
     default: 0
+  },
+  // Si true, lance directement un défi au montage du composant (pas besoin
+  // de cliquer sur "Commencer le défi").
+  autoStart: {
+    type: Boolean,
+    default: false
+  },
+  // attack et started viennent maintenant du parent (RfidReader.vue) via
+  // v-model, pour que l'attaque en cours reste visible même quand ce
+  // composant est démonté (ex: en mode "Info").
+  attack: {
+    type: Object,
+    default: null
+  },
+  started: {
+    type: Boolean,
+    default: false
   }
 })
 
-// --- Liste des attaques, construite depuis cards.json ---------------------------
-const attacksDatabase = Object.entries(cards).map(([uid, card]) => ({
-  name: card.counters,
-  info: card.info,
-  hint: card.hint,
-  correctUid: uid
-}))
+const emit = defineEmits(['update:wrongAttempts', 'update:attack', 'update:started', 'log-defense'])
 
-// --- État du défi (persisté en sessionStorage) ---
+// Scénarios ordonnés correspondant aux étapes du dialogue
+const scenarios = [
+  {attaque: 'Phishing', uid: '864976f7'},
+  {attaque: 'Cheval de troie', uid: 'a3d75b3'},
+  {attaque: 'Ransomware', uid: 'f375983'},
+  {attaque: 'DDoS', uid: '43f1583'},
+  {attaque: 'Brut Force', uid: '93cfe8a'},
+  {attaque: 'Man-in-the-Middle', uid: 'd3df2eb'},
+  {attaque: 'SQLi', uid: '2323532'},
+  {attaque: 'Vol de données', uid: 'd3a89b3'}
+]
+
+const attackIndex = inject('attackIndex', ref(-1))
+const attackFinished = inject('attackFinished', () => {
+})
+
+function buildAttack(i) {
+  if (i < 0) return null
+  const scenario = scenarios[i]
+  if (!scenario) {
+    console.warn(`Aucun scénario n'existe pour l'attaque n°${i} : ajoute-le dans la liste "scenarios" de DefendreCarte.vue.`)
+    return null
+  }
+  const card = cards[scenario.uid]
+  return {
+    name: card?.counters || scenario.attaque,
+    info: card?.info || '',
+    hint: card?.hint || '',
+    correctUid: scenario.uid
+  }
+}
+
 const STORAGE_KEY = 'defendre-carte-state'
 
 function loadSavedState() {
@@ -70,63 +132,123 @@ function loadSavedState() {
 
 function saveState() {
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-    started: started.value,
-    attack: attack.value,
-    wrongAttempts: wrongAttempts.value
+    currentScanUid: currentScanUid.value,
+    attackIndex: attackIndex.value
   }))
 }
 
+// Oublie l'état sauvegardé (juste currentScanUid ici).
 function forgetState() {
   sessionStorage.removeItem(STORAGE_KEY)
 }
 
 const saved = loadSavedState()
 
-const started = ref(saved?.started ?? false)
-const attack = ref(saved?.attack ?? null)
-const wrongAttempts = ref(saved?.wrongAttempts ?? 0)
+// started et attack : lus depuis les props (parent), écrits via emit.
+const started = computed({
+  get: () => props.started,
+  set: (val) => emit('update:started', val)
+})
 
-// Résultat du dernier "Jouer la carte"
-const played = ref(false)
-const resultCorrect = ref(false)
+const attack = computed(() => buildAttack(attackIndex.value))
+
+// wrongAttempts vient maintenant du parent (RfidReader.vue) via v-model.
+// Lire : props.wrongAttempts | Écrire : wrongAttempts.value = ... déclenche l'emit.
+const wrongAttempts = computed({
+  get: () => props.wrongAttempts,
+  set: (val) => emit('update:wrongAttempts', val)
+})
+
+// Dernier uid pris en compte comme "nouvelle lecture" pour l'attaque en cours
+const currentScanUid = ref(saved?.currentScanUid ?? '')
+
+// --- Pop up finale ---------------------------------------------------------------
+// defensesLog (importé de composables/partie.js) enregistre chaque défense jouée :
+// { attackName, cardName, correctCardName, cardInfo, correct }
+// Il est partagé, donc la page Scoreboard peut le lire à la fin de la partie.
+
+// Pop up déclenchable à tout moment via le bouton "Pop up final".
+const showFinalPopup = ref(false)
 
 function startChallenge() {
   started.value = true
-  pickNewAttack()
 }
 
-function pickNewAttack() {
-  let next = attack.value
-  if (attacksDatabase.length > 1) {
-    while (next === attack.value) {
-      next = attacksDatabase[Math.floor(Math.random() * attacksDatabase.length)]
-    }
-  } else {
-    next = attacksDatabase[0]
-  }
-  attack.value = next
+function resetForScenario() {
   wrongAttempts.value = 0
-  played.value = false
+  currentScanUid.value = ''
   saveState()
 }
 
-const correctCardName = computed(() => attack.value?.name || '')
+function judgeScan(scannedUid, wrongBase) {
+  if (!scannedUid || !attack.value) return
+  currentScanUid.value = scannedUid
+  const wasCorrect = scannedUid === attack.value.correctUid
+  const scannedCard = cards[scannedUid] || null
+  const correctCard = cards[attack.value.correctUid] || null
 
-// --- Déclenché uniquement quand on clique "Jouer la carte" ---
-watch(() => props.playTrigger, () => {
-  if (!started.value || !props.uid || !attack.value) return
+  const entry = {
+    attackName: attack.value.name,
+    cardName: scannedCard?.name || 'Carte inconnue',
+    correctCardName: correctCard?.name || 'Carte inconnue',
+    cardInfo: scannedCard?.info || '',
+    correct: wasCorrect
+  }
 
-  played.value = true
+  // Garde la défense dans le log de la pop up finale, et prévient le parent.
+  defensesLog.value.push(entry)
+  emit('log-defense', entry)
 
-  if (props.uid === attack.value.correctUid) {
-    resultCorrect.value = true
+  if (wasCorrect) {
+    // Attaque réussie : on oublie l'état, le prochain défi repartira de zéro.
     forgetState()
+    attackFinished()
   } else {
-    resultCorrect.value = false
-    wrongAttempts.value++
+    wrongAttempts.value = wrongBase + 1
     saveState()
   }
+}
+
+onMounted(() => {
+  let wrongBase = props.wrongAttempts
+
+  if (saved?.attackIndex !== attackIndex.value) {
+    resetForScenario()
+    wrongBase = 0
+  }
+
+  if (props.autoStart && !started.value) {
+    startChallenge()
+  }
+
+  if (props.autoStart || started.value) {
+    judgeScan(props.uid, wrongBase)
+  }
 })
+
+watch(attackIndex, (i, oldI) => {
+  if (i !== oldI) {
+    resetForScenario()
+  }
+})
+
+watch(() => props.uid, (newUid) => {
+  if (props.autoStart || started.value) {
+    judgeScan(newUid, props.wrongAttempts)
+  }
+})
+
+function isCorrectRead() {
+  if (!attack.value || !currentScanUid.value) return false
+  return currentScanUid.value === attack.value.correctUid
+}
+
+const isCorrect = computed(() => isCorrectRead())
+
+// Nom de la bonne carte (champ "name" du JSON), pas le nom de l'attaque.
+const correctCardName = computed(() => cards[attack.value?.correctUid]?.name || '')
+
+const recapAttaque = computed(() => cards[attack.value?.correctUid]?.recap || "Aucun récap n'a été trouvé.")
 </script>
 
 <style scoped>
@@ -146,6 +268,12 @@ watch(() => props.playTrigger, () => {
   text-align: center;
 }
 
+.debug {
+  font-size: 0.8rem;
+  color: gray;
+  font-family: monospace;
+}
+
 button {
   padding: 0.6rem 1.2rem;
   font-size: 1rem;
@@ -162,10 +290,6 @@ button:hover {
 .attack-box {
   margin-top: 0.8rem;
   margin-bottom: 0.8rem;
-}
-
-.new-attack-btn {
-  margin-top: 0.5rem;
 }
 
 .result {
@@ -190,6 +314,15 @@ button:hover {
   background: #eaf2fb;
   border: 1px solid #b6d0e6;
   border-radius: 6px;
-  font-style: italic;
+}
+
+.final-popup-btn {
+  margin-top: 1rem;
+}
+
+.recapitulatif {
+  border: 1px solid darkgray;
+  background: blanchedalmond;
+  border-radius: 6px;
 }
 </style>
