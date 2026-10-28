@@ -1,4 +1,3 @@
-```vue
 <template>
   <!-- Pop up finale : liste TOUTES les cartes fausses jouées depuis le début,
        regroupées par attaque. Téléportée dans body pour passer par-dessus
@@ -325,4 +324,3 @@ function fermer() {
   text-align: left;
 }
 </style>
-```

@@ -50,7 +50,7 @@
   },
   "2323532": {
     "name": "Protection des sites web",
-    "counters": "SQLi",
+    "counters": "Injection SQL",
     "info": "Cette carte permet de sécuriser les sites web contre les requêtes ou données malveillantes.",
     "hint": "Cherche la carte liée à la protection des sites web.",
     "codeBarre": "1946753214860",

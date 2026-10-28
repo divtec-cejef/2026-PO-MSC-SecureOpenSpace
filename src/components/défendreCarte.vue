@@ -15,7 +15,7 @@
       <template v-if="started">
 
         <div v-if="attack" class="attack-box">
-          <p>{{ attack.info }} test 1234</p>
+          <p>{{ attack.info }}</p>
         </div>
 
         <!-- Résultat du scan (s'affiche uniquement lorsqu'une carte est scannée) -->
@@ -314,7 +314,6 @@ button:hover {
   background: #eaf2fb;
   border: 1px solid #b6d0e6;
   border-radius: 6px;
-  font-style: italic;
 }
 
 .final-popup-btn {
