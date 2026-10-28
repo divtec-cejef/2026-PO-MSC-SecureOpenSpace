@@ -1,10 +1,10 @@
 <template>
   <div v-if="attack">
 
-    <p class="recapitulatif"> {{recapAttaque}} </p>
+<!--    <p class="recapitulatif"> {{recapAttaque}} </p>-->
 
     <div class="defendre-carte">
-      <h3>{{ attack.name }}</h3>
+      <h3>Attaque en cours : {{ attack.name }}</h3>
 
       <!--    <p v-if="started" class="debug">  -->
       <!--      Debug — uid : "{{ uid }}" | attackIndex : {{ attackIndex }} | pris en compte : "{{ currentScanUid }}" | attendu : "{{ attack?.correctUid }}"  -->
@@ -15,7 +15,8 @@
       <template v-if="started">
 
         <div v-if="attack" class="attack-box">
-          <p>{{ attack.info }}</p>
+          <hr />
+          <p>{{ recapAttaque }}</p>
         </div>
 
         <!-- Résultat du scan (s'affiche uniquement lorsqu'une carte est scannée) -->
@@ -34,7 +35,7 @@
           💡 Indice : {{ attack.hint }}
         </div>
         <!-- Ouvre la pop up finale à tout moment -->
-        <button class="final-popup-btn" @click="showFinalPopup = true">Pop up final</button>
+<!--        <button class="final-popup-btn" @click="showFinalPopup = true">Pop up final</button>-->
       </template>
     </div>
   </div>

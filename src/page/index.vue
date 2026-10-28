@@ -1,6 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router'
-import imgTest from '../img/imgTest.jpg'
+import imgTest from '../img/pixilart-drawing.png'
 
 const router = useRouter()
 
