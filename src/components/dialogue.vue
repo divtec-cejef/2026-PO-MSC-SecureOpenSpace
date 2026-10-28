@@ -30,11 +30,15 @@ const GLITCH_LETTERS = "[]{}()|&%#¦!?$£\\<>+-_*ç/=^`~.,:;§°"
 // Préfixe à mettre devant un dialogue dans le JSON pour activer l'effet
 const GLITCH_TAG = "[glitch]"
 
-let currentInterval = null;
-let isAnimating = false;
-let currentFinalText = ""; // texte affiché sans le préfixe, utilisé pour le skip
+// Paramètres de vitesse
+const TEXT_SPEED = 60
+const AUTO_NEXT_DELAY = 500
 
-// Sépare le préfixe éventuel du vrai texte
+let currentInterval = null
+let autoNextTimeout = null
+let isAnimating = false
+let currentFinalText = ""
+
 function parseText(raw) {
   const glitch = raw.startsWith(GLITCH_TAG)
   const text = glitch ? raw.slice(GLITCH_TAG.length).trimStart() : raw
@@ -42,112 +46,156 @@ function parseText(raw) {
 }
 
 function randomChar() {
-  return GLITCH_LETTERS[Math.floor(Math.random() * GLITCH_LETTERS.length)]
+  return GLITCH_LETTERS[
+      Math.floor(Math.random() * GLITCH_LETTERS.length)
+      ]
 }
 
-function playAnimation(rawText) {
-  if (currentInterval) {
-    clearInterval(currentInterval);
-    currentInterval = null;
-  }
+// Arrêter les timers
+function clearTimers() {
+  clearInterval(currentInterval)
+  clearTimeout(autoNextTimeout)
 
-  if (!dialogueEl.value) return;
+  currentInterval = null
+  autoNextTimeout = null
+}
+
+// Programmer le dialogue suivant
+function scheduleNext() {
+  clearTimeout(autoNextTimeout)
+
+  autoNextTimeout = setTimeout(() => {
+    handleClick()
+  }, AUTO_NEXT_DELAY)
+}
+
+// Animation du texte
+function playAnimation(rawText) {
+  clearTimers()
+
+  if (!dialogueEl.value) return
 
   const {text: finalText, glitch} = parseText(rawText)
   currentFinalText = finalText
+  dialogueEl.value.style.opacity = 1
+  dialogueEl.value.innerText = ""
 
-  dialogueEl.value.style.opacity = 1;
-  isAnimating = true;
-  let iteration = 0;
+  isAnimating = true
+  let iteration = 0
 
   currentInterval = setInterval(() => {
+    if (!dialogueEl.value) {
+      clearTimers()
+      return
+    }
 
     dialogueEl.value.innerText = finalText
         .split("")
         .map((letter, index) => {
-          // Lettre déjà "révélée"
-          if (index < iteration) return letter;
+          if (index < iteration) return letter
 
-          // Pas encore révélée :
-          // - mode glitch : caractère aléatoire (on garde espaces et retours à la ligne
-          //   pour que la mise en page ne bouge pas)
-          // - mode normal : rien (effet machine à écrire)
-          if (!glitch || letter === " " || letter === "\n") return glitch ? letter : "";
-          return randomChar();
+          if (!glitch || letter === " " || letter === "\n") {
+            return glitch ? letter : ""
+          }
+
+          return randomChar()
         })
-        .join("");
+        .join("")
 
     if (iteration >= finalText.length) {
-      clearInterval(currentInterval);
-      currentInterval = null;
-      isAnimating = false;
+      clearInterval(currentInterval)
+      currentInterval = null
+      isAnimating = false
+
+      // Attendre avant de passer au dialogue suivant
+      scheduleNext()
     }
 
-    iteration += 1;
-
-  }, 60);
+    iteration++
+  }, TEXT_SPEED)
 }
 
+// Clic ou passage automatique
 async function handleClick() {
+  clearTimeout(autoNextTimeout)
+  autoNextTimeout = null
+
+  // Si le texte est encore en animation,
+  // l'afficher immédiatement
   if (isAnimating) {
-    clearInterval(currentInterval);
-    currentInterval = null;
-    isAnimating = false;
+    clearInterval(currentInterval)
+    currentInterval = null
+    isAnimating = false
+
     if (dialogueEl.value) {
-      dialogueEl.value.innerText = currentFinalText;
+      dialogueEl.value.innerText = currentFinalText
     }
+
+    // Programmer le passage automatique
+    scheduleNext()
+    return
+  }
+
+  // Sinon, passer au dialogue suivant
+  const textBeforeClick = props.text
+
+  emit('next')
+  await nextTick()
+
+  if (props.text === textBeforeClick) {
+    // Aucun nouveau dialogue : fermer la bulle
+    showBubble.value = false
+    clearTimers()
   } else {
-    const textBeforeClick = props.text;
-    emit('next');
-    await nextTick(); // laisse le temps au parent de changer (ou pas) la prop
-
-    if (props.text === textBeforeClick) {
-      // Il s'exécutera à chaque fois que le texte
-      // ne change pas (fin de liste détectée).
-      showBubble.value = false;
-    } else {
-      showBubble.value = true;
-    }
+    showBubble.value = true
   }
 }
 
-// Touche espace = même effet que le clic
+// Touche espace
 function handleKeydown(e) {
-  if (e.code !== 'Space' || e.repeat) return;
+  if (e.code !== 'Space' || e.repeat) return
 
-  // Ne pas interférer avec un champ de saisie ou un bouton
-  const t = e.target;
-  if (t instanceof HTMLElement &&
-      (t.isContentEditable || ['INPUT', 'TEXTAREA', 'BUTTON'].includes(t.tagName))) return;
+  const t = e.target
 
-  if (!showBubble.value) return;
+  if (
+      t instanceof HTMLElement &&
+      (
+          t.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'BUTTON'].includes(t.tagName)
+      )
+  ) {
+    return
+  }
 
-  e.preventDefault(); // évite que la page défile
-  handleClick();
+  if (!showBubble.value) return
+
+  e.preventDefault()
+  handleClick()
 }
 
+// Démarrage
 onMounted(() => {
-  playAnimation(props.text);
-  window.addEventListener('keydown', handleKeydown);
+  playAnimation(props.text)
+  window.addEventListener('keydown', handleKeydown)
 })
 
+// Nouveau dialogue
 watch(() => props.text, (newText) => {
-  playAnimation(newText);
+  playAnimation(newText)
 })
 
+// Nettoyage
 onBeforeUnmount(() => {
-  if (currentInterval) {
-    clearInterval(currentInterval);
-  }
-  window.removeEventListener('keydown', handleKeydown);
+  clearTimers()
+  window.removeEventListener('keydown', handleKeydown)
 })
 </script>
 
 <style scoped>
-
 @font-face {
   font-family: 'policeMC';
-  src: url('/src/assets/policeEcriture/Minecraftia.woff2') format('woff2');
+  src: url('/src/assets/policeEcriture/Minecraftia.woff2')
+  format('woff2');
   font-weight: normal;
   font-style: normal;
 }
@@ -166,6 +214,7 @@ onBeforeUnmount(() => {
   width: 625px;
   max-width: 625px;
   margin: 0;
+  white-space: pre-wrap;
 }
 
 .zoneTexte p,
@@ -180,27 +229,3 @@ onBeforeUnmount(() => {
   font-family: policeMC,serif;
 }
 </style>
-
-<!--
-
----------- Code a mettre pour le composant parent pour envoyer les dialogues voulu --------------
-<template>
-  <ZoneTexte :text="dialogues[currentDialogue]" @next="nextDialogue" />
-</template>
-
-<script setup>
-import { ref } from 'vue'
-import ZoneTexte from './ZoneTexte.vue'
-
-const dialogues = ["Premier texte...", "Deuxième texte...", "Troisième texte..."]
-const currentDialogue = ref(0)
-
-function nextDialogue() {
-  if (currentDialogue.value < dialogues.length - 1) {
-    currentDialogue.value++
-  } else {
-    // dernier dialogue déjà affiché, gère la fin ici (fermer la bulle, etc.)
-  }
-}
-</script>
--->
