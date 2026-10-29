@@ -4,7 +4,8 @@
       <div class="fail-popup">
         <button class="fail-popup__close" @click="emit('close')">✕</button>
         <div class="fail-popup__icon">⚠️</div>
-        <h3 class="fail-popup__title">Résumé du round</h3>
+        <h3 class="fail-popup__title">Résumé des défenses sur l'attaque</h3>
+        <h4 class="defCorrect"> Défense correct : <i>{{cardAnswer}}</i></h4>
 
         <ul class="fail-popup__list">
           <li
@@ -32,6 +33,8 @@ const props = defineProps({
   visible: {type: Boolean, default: false},
   // liste des erreurs à afficher : { cardName, attackName, cardInfo }
   errors: {type: Array, default: () => []},
+
+  cardAnswer: {type: String}
 })
 
 // Émis quand l'utilisateur ferme la pop-up (croix ou clic en dehors)
@@ -158,5 +161,10 @@ onBeforeUnmount(() => {
     opacity: 1;
     transform: scale(1) translateY(0);
   }
+}
+
+.defCorrect {
+  margin-top: 0;
+  color: #00BF00;
 }
 </style>
