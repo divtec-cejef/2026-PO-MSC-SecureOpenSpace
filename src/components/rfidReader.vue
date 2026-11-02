@@ -19,14 +19,13 @@
       />
     </div>
     <div v-else-if="mode === 'defendre'">
-      <DefendreCarte
+     <DefendreCarte
           :uid="lastUid"
           :scan-pulse="scanPulse"
           :auto-start="true"
           v-model:wrong-attempts="wrongAttempts"
           v-model:attack="attack"
           v-model:started="started"
-          @log-defense="onLogDefense"
       />
     </div>
 
@@ -38,13 +37,6 @@
 <!--        <li v-for="uid in (history.length > 10 ? 10 : history.length)">{{ history[uid - 1] }}</li> &lt;!&ndash; le +1 est ajouté car uid commence au chiffre 1 et pas à 0 &ndash;&gt;-->
 <!--      </ul>-->
 <!--    </div>-->
-
-    <!-- Pop-up de résumé des erreurs (composant dédié) -->
-    <PopupEchec
-        :visible="showFailPopup"
-        :errors="lastThreeErrors"
-        @close="dismissFailPopup"
-    />
   </div>
 </template>
 
@@ -53,7 +45,6 @@ import {ref, computed, onMounted, onBeforeUnmount, nextTick, watch} from 'vue'
 import AnalyseCarte from "./analyseCarte.vue"
 import DefendreCarte from "./défendreCarte.vue"
 import CodeBareReader from "./codeBareReader.vue"
-import PopupEchec from "./popupEchec.vue"
 
 // NOUVEAU : événements envoyés à la page parente
 //  - 'scan'      : un UID a été scanné (Arduino)
@@ -79,45 +70,10 @@ const history = ref([])
 // pas de valeur dans ce cas, donc ne redéclenche aucun watch côté Vue).
 const scanPulse = ref('')
 
-// Compteur d'essais ratés, géré ICI (au niveau parent) pour qu'il survive
-// au démontage/remontage de DefendreCarte quand on bascule Info <-> Défendre.
-// Partagé avec DefendreCarte (v-model) et AnalyseCarte (prop simple, lecture seule).
-const wrongAttempts = ref(0)
-
 // Attaque en cours + statut du défi, gérés ICI aussi (même raison que
 // wrongAttempts), pour que l'attaque reste visible même en mode "Info".
 const attack = ref(null)
 const started = ref(false)
-
-// Enregistre le descriptif de chaque défense jouée pendant le round :
-// { attackName, cardName, cardInfo, correct }
-// À réutiliser plus tard pour le feedback de fin de round.
-const defensesLog = ref([])
-
-const showFailPopup = ref(false)
-
-watch(wrongAttempts, (val) => {
-  if (val === 3) {
-    showFailPopup.value = true
-  }
-})
-
-function dismissFailPopup() {
-  showFailPopup.value = false
-}
-
-// Appelé à chaque défense jouée (via l'événement 'log-defense' de DefendreCarte).
-// Si la bonne carte est scannée, la pop-up d'échec se ferme.
-function onLogDefense(entry) {
-  defensesLog.value.push(entry)
-  if (entry.correct) {
-    showFailPopup.value = false
-  }
-}
-
-const lastThreeErrors = computed(() =>
-    defensesLog.value.filter(entry => !entry.correct).slice(-3)
-)
 
 // Mode par défaut fixé sur 'defendre'
 const mode = ref('defendre')

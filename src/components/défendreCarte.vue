@@ -22,10 +22,7 @@
         <!-- Résultat du scan (s'affiche uniquement lorsqu'une carte est scannée) -->
         <div v-if="currentScanUid && attack" class="result">
           <!-- ajout du message de réussite quand la carte est correcte -->
-          <p v-if="isCorrect" class="result--success">
-            ✅ Bonne défense ! Carte "{{ correctCardName }}" validée.
-          </p>
-          <p v-else class="result--error">
+          <p v-if="!isCorrect" class="result--error">
             ❌ Ça ne semble pas être la bonne défense.
           </p>
         </div>
@@ -37,6 +34,14 @@
         <!-- Ouvre la pop up finale à tout moment -->
 <!--        <button class="final-popup-btn" @click="showFinalPopup = true">Pop up final</button>-->
       </template>
+
+      <!-- Pop-up de résumé des erreurs (composant dédié) -->
+      <PopupEchec
+          :visible="showFailPopup"
+          :errors="lastThreeErrors"
+          :card-answer="correctCardName"
+          @close="dismissFailPopup"
+      />
     </div>
   </div>
 
@@ -50,7 +55,27 @@
 import {ref, computed, watch, onMounted, inject} from 'vue'
 import cards from '../JSON/CarteInfo.json'
 import PopUpFinal from './popUpFinal.vue'
+import PopupEchec from './popupEchec.vue'
 import {defensesLog} from './partie.js'
+
+const showFailPopup = ref(false)
+
+function dismissFailPopup() {
+  showFailPopup.value = false
+}
+
+// Appelé à chaque défense jouée (via l'événement 'log-defense' de DefendreCarte).
+// Si la bonne carte est scannée, la pop-up d'échec se ferme.
+function onLogDefense(entry) {
+  defensesLog.value.push(entry)
+  if (entry.correct) {
+    showFailPopup.value = false
+  }
+}
+
+const lastThreeErrors = computed(() =>
+    defensesLog.value.filter(entry => !entry.correct).slice(-3)
+)
 
 // L'UID vient du parent (RfidReader.vue), qui est SEUL à se connecter à l'Arduino.
 // Ce composant ne se connecte jamais lui-même au port série.
@@ -86,7 +111,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['update:wrongAttempts', 'update:attack', 'update:started', 'log-defense'])
+const emit = defineEmits(['update:wrongAttempts', 'update:attack', 'update:started'])
 
 // Scénarios ordonnés correspondant aux étapes du dialogue
 const scenarios = [
@@ -198,7 +223,7 @@ function judgeScan(scannedUid, wrongBase) {
 
   // Garde la défense dans le log de la pop up finale, et prévient le parent.
   defensesLog.value.push(entry)
-  emit('log-defense', entry)
+  onLogDefense(entry)
 
   if (wasCorrect) {
     // Attaque réussie : on oublie l'état, le prochain défi repartira de zéro.
@@ -224,6 +249,12 @@ onMounted(() => {
 
   if (props.autoStart || started.value) {
     judgeScan(props.uid, wrongBase)
+  }
+})
+
+watch(wrongAttempts, (val) => {
+  if (val === 3) {
+    showFailPopup.value = true
   }
 })
 
