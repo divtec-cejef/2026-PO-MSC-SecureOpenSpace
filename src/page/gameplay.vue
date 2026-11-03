@@ -3,16 +3,20 @@ import Dialogue from "../components/dialogue.vue";
 import RfidReader from "../components/rfidReader.vue";
 import Timer from "../components/timer.vue";
 import { ref, computed, provide, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import dialogueJeu from "../JSON/dialogues.json"
 import { nouvellePartie, terminerPartie } from "../components/partie.js"
 
 const router = useRouter()
+const route = useRoute()
 
-// Nouvelle partie : on repart d'un historique de défenses vide
+// Récupérer le scénario choisi
+const scenario = Number(route.query.scenario) === 2 ? 2 : 1
+
+// Nouvelle partie
 nouvellePartie()
 
-// --- Minuteur de la partie ---
+// Minuteur
 const timerRef = ref(null)
 
 // Fin de partie (temps écoulé OU dernière attaque contrée) : on marque la
@@ -23,32 +27,50 @@ function finDePartie() {
   router.push('/Scoreboard')
 }
 
-// Liste des clés du JSON à jouer les unes après les autres
-const dialogueSets = Object.keys(dialogueJeu)
+// Toutes les attaques du JSON
+const toutesLesAttaques = Object.keys(dialogueJeu)
+
+// Séparer les attaques selon le scénario
+const dialogueSets = scenario === 1
+    ? toutesLesAttaques.slice(0, 4)
+    : toutesLesAttaques.slice(4, 8)
+
+// Index dans le scénario actuel (0 à 3)
 const currentSetIndex = ref(0)
 
-const dialogues = computed(() => dialogueJeu[dialogueSets[currentSetIndex.value]])
-const currentDialogue = ref(0)
-const scanBloque = computed(() =>
-    !pret.value || (!dialoguesFinis.value && phase.value === 'dialogue')
+// Dialogues de l'attaque actuelle
+const dialogues = computed(() =>
+    dialogueJeu[dialogueSets[currentSetIndex.value]] ?? []
 )
 
-// --- Connexion RFID : obligatoire avant de commencer ---
-const rfidConnecte = ref(false)
-const ignorerRfid = ref(false) // secours si pas d'Arduino
-const pret = computed(() => rfidConnecte.value || ignorerRfid.value)
+const currentDialogue = ref(0)
 
-// Le minuteur démarre dès que la partie est prête
+// Connexion RFID
+const rfidConnecte = ref(false)
+const ignorerRfid = ref(false)
+
+const pret = computed(() =>
+    rfidConnecte.value || ignorerRfid.value
+)
+
+// Démarrer le minuteur
 watch(pret, (estPret) => {
-  if (estPret) timerRef.value?.demarrer()
+  if (estPret) {
+    timerRef.value?.demarrer()
+  }
 })
 
-// 'dialogue' : on lit les dialogues | 'scan' : DefendreCarte attend la bonne carte
+// Phases du jeu
 const phase = ref('dialogue')
-
-// Passe à true une fois TOUS les sets de dialogues terminés
 const dialoguesFinis = ref(false)
 
+// Bloquer le scan pendant les dialogues
+const scanBloque = computed(() =>
+    !pret.value ||
+    (!dialoguesFinis.value && phase.value === 'dialogue')
+)
+
+// Passer au dialogue suivant
 function nextDialogue() {
   if (currentDialogue.value < dialogues.value.length - 1) {
     currentDialogue.value++
@@ -57,29 +79,45 @@ function nextDialogue() {
   }
 }
 
-// Position de l'attaque à défendre, ou -1 quand il n'y a rien à défendre
-const attackIndex = computed(() =>
-    pret.value && !dialoguesFinis.value && phase.value === 'scan'
-        ? currentSetIndex.value
-        : -1
-)
+// Index global de l'attaque
+const attackIndex = computed(() => {
+  if (
+      !pret.value ||
+      dialoguesFinis.value ||
+      phase.value !== 'scan'
+  ) {
+    return -1
+  }
 
-// Appelé par DefendreCarte quand l'attaque est contrée
+  // Scénario 1 : index 0, 1, 2, 3
+  // Scénario 2 : index 4, 5, 6, 7
+  return scenario === 1
+      ? currentSetIndex.value
+      : currentSetIndex.value + 4
+})
+
+// Attaque contrée
 function onAttackFinished() {
   if (!pret.value || phase.value !== 'scan') return
 
   if (currentSetIndex.value < dialogueSets.length - 1) {
+
+    // Passer à l'attaque suivante
     currentSetIndex.value++
     currentDialogue.value = 0
     phase.value = 'dialogue'
+
   } else {
+
+    // Toutes les attaques du scénario sont terminées
     dialoguesFinis.value = true
-    // Partie gagnée avant la fin du temps : on arrête le minuteur et on va au Scoreboard
+
     timerRef.value?.arreter()
     finDePartie()
   }
 }
 
+// Communication avec les composants
 provide('attackIndex', attackIndex)
 provide('attackFinished', onAttackFinished)
 </script>
