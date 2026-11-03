@@ -19,6 +19,14 @@
           <p>{{ recapAttaque }}</p>
         </div>
 
+        <div class="actionPossible">
+          <p>Action possible : </p>
+          <ul>
+            <li> Poser une carte sur la boîte pour la jouer</li>
+            <li> Scanner le code barre au dos avec le pistolet pour voir plus d'informations</li>
+          </ul>
+        </div>
+
         <!-- Résultat du scan (s'affiche uniquement lorsqu'une carte est scannée) -->
         <div v-if="currentScanUid && attack" class="result">
           <!-- ajout du message de réussite quand la carte est correcte -->
@@ -348,13 +356,12 @@ button:hover {
   border-radius: 6px;
 }
 
-.final-popup-btn {
-  margin-top: 1rem;
+ul {
+  margin: auto;
+  padding-left: 1rem;
 }
-
-.recapitulatif {
-  border: 1px solid darkgray;
-  background: blanchedalmond;
-  border-radius: 6px;
+.actionPossible {
+  font-style: italic;
+  color: #B2B2B2;
 }
 </style>
