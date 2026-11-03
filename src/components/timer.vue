@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onUnmounted } from 'vue'
 
-// Durée de départ du minuteur : 5 minutes converties en secondes
+// Durée de départ du minuteur : 8 minutes converties en secondes
 const DUREE_INITIALE = 8 * 60
 
 // Événement envoyé au parent quand le temps est écoulé
