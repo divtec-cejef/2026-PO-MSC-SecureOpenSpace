@@ -19,6 +19,14 @@
           <p>{{ recapAttaque }}</p>
         </div>
 
+        <div class="actionPossible">
+          <p>Action possible : </p>
+          <ul>
+            <li> Poser une carte sur la boîte pour la jouer</li>
+            <li> Scanner le code barre au dos avec le pistolet pour voir plus d'informations</li>
+          </ul>
+        </div>
+
         <!-- Résultat du scan (s'affiche uniquement lorsqu'une carte est scannée) -->
         <div v-if="currentScanUid && attack" class="result">
           <!-- ajout du message de réussite quand la carte est correcte -->
@@ -115,14 +123,14 @@ const emit = defineEmits(['update:wrongAttempts', 'update:attack', 'update:start
 
 // Scénarios ordonnés correspondant aux étapes du dialogue
 const scenarios = [
-  {attaque: 'Phishing', uid: '864976f7'},
-  {attaque: 'Cheval de troie', uid: 'a3d75b3'},
-  {attaque: 'Ransomware', uid: 'f375983'},
-  {attaque: 'DDoS', uid: '43f1583'},
-  {attaque: 'Brut Force', uid: '93cfe8a'},
-  {attaque: 'Man-in-the-Middle', uid: 'd3df2eb'},
-  {attaque: 'SQLi', uid: '2323532'},
-  {attaque: 'Vol de données', uid: 'd3a89b3'}
+  {attaque: 'Phishing', uid: '43429fa605b85'},
+  {attaque: 'Cheval de troie', uid: '42c29fa605b85'},
+  {attaque: 'Ransomware', uid: '4202afa605b85'},
+  {attaque: 'DDoS', uid: '43c29fa605b85'},
+  {attaque: 'Brut Force', uid: '4129fa605b85'},
+  {attaque: 'Man-in-the-Middle', uid: '4182afa605b85'},
+  {attaque: 'SQLi', uid: '41129fa605b85'},
+  {attaque: 'Vol de données', uid: '4929fa605b85'}
 ]
 
 const attackIndex = inject('attackIndex', ref(-1))
@@ -347,13 +355,12 @@ button:hover {
   border-radius: 6px;
 }
 
-.final-popup-btn {
-  margin-top: 1rem;
+ul {
+  margin: auto;
+  padding-left: 1rem;
 }
-
-.recapitulatif {
-  border: 1px solid darkgray;
-  background: blanchedalmond;
-  border-radius: 6px;
+.actionPossible {
+  font-style: italic;
+  color: #B2B2B2;
 }
 </style>

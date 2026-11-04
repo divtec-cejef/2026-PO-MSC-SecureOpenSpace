@@ -1,13 +1,14 @@
 <script setup>
 import { useRouter } from 'vue-router'
-import imgTest from '../img/pixilart-drawing.png'
+import imgFondAccueil from '../img/pixilart-drawing.png'
 
 const router = useRouter()
 
-function jouer() {
-  console.log('Bouton Jouer cliqué')
-  // Le minuteur est lancé par la page gameplay
-  router.push('/gameplay')
+function jouer(scenario) {
+  router.push({
+    path: '/gameplay',
+    query: { scenario }
+  })
 }
 
 function score() {
@@ -23,26 +24,43 @@ function credit() {
 
 <template>
   <v-img
-      :src="imgTest"
+      :src="imgFondAccueil"
       height="400"
       cover
   >
     <h1 class="titre">
-      <button class="titre" @click="jouer">
+      <button class="titre">
         Secure Open Space
       </button>
     </h1>
 
     <div class="d-flex flex-column fill-height align-center justify-content">
-      <button class="text-white-text-center-jouer" @click="jouer">
-        Jouer
+
+      <button
+          class="text-white-text-center-jouer1"
+          @click="jouer(1)"
+      >
+        Scénario 1
       </button>
 
-      <button class="text-white-text-center-score" @click="score">
+      <button
+          class="text-white-text-center-jouer2"
+          @click="jouer(2)"
+      >
+        Scénario 2
+      </button>
+
+      <button
+          class="text-white-text-center-score"
+          @click="score"
+      >
         Score
       </button>
 
-      <button class="text-white-text-center-credits" @click="credit">
+      <button
+          class="text-white-text-center-credits"
+          @click="credit"
+      >
         Crédit
       </button>
     </div>
@@ -58,6 +76,7 @@ h1 button.titre {
   padding: 30px 30px;
   border-radius: 5px;
   margin: 50px auto 0;
+  pointer-events: none;
 }
 
 button {
@@ -72,9 +91,15 @@ button {
   background-color: rgb(71 71 71 / 0.75);
 }
 
-button.text-white-text-center-jouer {
+button.text-white-text-center-jouer1 {
   margin-bottom: 25px;
   margin-top: 100px;
+  padding: 20px 48px;
+}
+
+button.text-white-text-center-jouer2 {
+  margin-bottom: 25px;
+  padding: 20px 48px;
 }
 
 button.text-white-text-center-score,
@@ -82,7 +107,8 @@ button.text-white-text-center-credits {
   margin-bottom: 25px;
 }
 
-button.text-white-text-center-jouer:hover,
+button.text-white-text-center-jouer1:hover,
+button.text-white-text-center-jouer2:hover,
 button.text-white-text-center-score:hover,
 button.text-white-text-center-credits:hover {
   background: #ffffff;

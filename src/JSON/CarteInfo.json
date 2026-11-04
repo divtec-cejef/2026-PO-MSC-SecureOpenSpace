@@ -1,21 +1,21 @@
 {
-  "864976f7": {
+  "43429fa605b85": {
     "name": "Vérification des messages",
     "counters": "Phishing",
     "info": "Cette carte permet de contrer l'attaque Fishing. Cette attaque est principalement centrée sur les mails.",
     "hint": "Il faut toujours vérifier le contenu des mails.",
-    "codeBarre": "5849721584629",
+    "codeBarre": "2458854671255",
     "recap": "Une personne du secrétariat a cliqué sur un lien d'un mail mais son compte a été piraté."
   },
-  "a3d75b3": {
+  "42c29fa605b85": {
     "name": "Activer un antivirus",
     "counters": "Cheval de troie",
     "info": "Cette carte permet d´analyser le système afin de prévenir avant qu'une attaque ne survienne.",
     "hint": "Le comportement des ordinateurs est hors norme.",
-    "codeBarre": "9874157321896",
+    "codeBarre": "5849721584629",
     "recap": "Une intrusion a été détecté dans l'infrastructure et les ordinateurs sont entrain de perdre le contrôle."
   },
-  "f375983": {
+  "4202afa605b85": {
     "name": "Restauration de sauvegarde",
     "counters": "Ransomware",
     "info": "Cette carte permet de restaurer une sauvegarde, faite automatiquement, afin de retrouver un état des données stable.",
@@ -23,44 +23,44 @@
     "codeBarre": "4575057851081",
     "recap": "Les données sont entrain de se faire supprimer et de se faire crypter."
   },
-  "43f1583": {
+  "43c29fa605b85": {
     "name": "Limitation de requêtes",
     "counters": "DDoS",
     "info": "Cette carte permet de contrer l'attaque DDoS. Cette attaque envoie des requêtes sans interruption, ce qui peut perturber le trafic.",
     "hint": "Ma commande à du mal à s'envoyer...",
-    "codeBarre": "8751589721887",
+    "codeBarre": "5874465248919",
     "recap": "Le serveur a un problème."
   },
-  "93cfe8a": {
+  "4129fa605b85": {
     "name": "MDP forts et MFA",
     "counters": "Brut Force",
     "info": "Cette carte permet de mettre des mots de passe fort dans toutes l'entreprise ainsi que l'authentification multifacteur.",
     "hint": "Mon post-hit n'est plus à jour ?",
-    "codeBarre": "2458854671255",
+    "codeBarre": "8751589721887",
     "recap": "Des employés se plaignent car leur mot de passe ne marche plus."
   },
-  "d3df2eb": {
+  "4182afa605b85": {
     "name": "Connexion sécurisé (HTTPS/VPN)",
     "counters": "Man-int-the-Middle",
     "info": "Cette carte permet de sécuriser les connexions et les échanges de données.",
     "hint": "Le parefeu bloque ce site.",
-    "codeBarre": "1233548945598",
+    "codeBarre": "1946753214860",
     "recap": "Un employé a l'impression que quelqu'un intercepte ses communications."
   },
-  "2323532": {
+  "41129fa605b85": {
     "name": "Protection des sites web",
     "counters": "Injection SQL",
     "info": "Cette carte permet de sécuriser les sites web contre les requêtes ou données malveillantes.",
     "hint": "Y'a une limite de caractères pour l'e-mail.",
-    "codeBarre": "1946753214860",
+    "codeBarre": "1233548945598",
     "recap": "Un hacker s'est introduit dans la base de donnée."
   },
-  "d3a89b3": {
+  "4929fa605b85": {
     "name": "Protection des données",
     "counters": "Vol de données",
     "info": "Cette carte permet de sécuriser les données, aussi bien physiquement que numériquement.",
     "hint": "Cerbers ne sera pas d'une grande utilité...",
-    "codeBarre": "5874465248919",
+    "codeBarre": "9874157321896",
     "recap": "Une connexion étrange dans les logs a été détecté."
   }
 }

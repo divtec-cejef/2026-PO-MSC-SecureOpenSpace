@@ -3,17 +3,15 @@
     "Salut ! Tu dois sûrement être le nouveau de la cybersécurité !",
     "Tu arrives pile à temps ! Tu vas pouvoir nous aider avec ce petit souci...",
     "Nous avons eu un souci avec un gars du secrétariat. Il a cliqué sur un mail que sa collègue lui avait envoyé mais son compte a été piraté la veille.",
-    "Quoi qu’il en soit, il faut vite faire quelque chose car sinon toutes nos données vont y passer !"
+    "Il faut vite faire quelque chose !"
   ],
   "textZIPBomb": [
-    "Parfait ! Maintenant, qu'on a cette défense on ne fera plus attaquer par les mails !",
+    "Parfait ! Maintenant, qu'on a cette défense on ne se fera plus attaquer par les mails !",
     "Excusez-moi de casser l’ambiance, mais je crois bien qu’on a détecté une intrusion dans notre infrastructure.",
-    "Certains ordinateurs sont en train de perdre le contrôle !",
-    "Je te laisse te débrouiller avec tout ça, bon courage à toi et fait pas trop de bêtise..."
-
+    "Certains ordinateurs sont en train de perdre le contrôle !"
   ],
   "textRansomware": [
-    "[glitch]Ouf, on l’a évité de peu ! Cette défense est parfaite !",
+    "[glitch]Ouf, on l’a évité de peu !",
     "[glitch]Bon, la bonne nouvelle c’est, qu’effectivement, l’attaque précédente a été contré.",
     "[glitch]La mauvaise c’est qu’elle a été contrée trop tard !",
     "[glitch]Nos données commencent toutes à nous échapper et à être crypté !"
@@ -24,15 +22,16 @@
     "Il faut que vous veniez avant que cela n’empire !"
   ],
   "textBrutForce": [
-    "Génial ! Notre entreprise commence à être vraiment sécurisé !",
+    "Salut ! Tu dois sûrement être le nouveau de la cybersécurité !",
+    "Tu arrives pile à temps ! Tu vas pouvoir nous aider avec ce petit souci...",
     "Il y a des employés qui se plaignent que leur mot de passe ne fonctionne plus.",
-    "Ils jurent que c’est le bon, mais c’est comme si quelqu’un avait pu le deviner et l’avait changé !"
+    "C’est comme si quelqu’un avait pu le deviner et l’avait changé !"
   ],
   "textManInTheMiddle": [
     "Bonne idée d'avoir mis cette défense !",
-    "Mais vous vous êtes fait des ennemies au sein de l’entreprise..",
-    "Pardon de vous importuner, j’ai une alerte de Windows Defender, vous pouvez m’aidé... ?",
-    "Je ne comprends pas, je suis allé sur ce site, comme à mon habitude, et depuis j’ai l’impression que quelqu’un intercepte mes communication... "
+    "Mais vous vous êtes fait des ennemies au sein de l’entreprise...",
+    "Pardon de vous importuner, j’ai une alerte de Windows Defender, pouvez-vous m’aidé... ?",
+    "Je suis allé sur ce site, comme à mon habitude, et depuis j’ai l’impression que quelqu’un intercepte mes communication... "
   ],
   "textgSQLi": [
     "Je n’en reviens pas… Quelqu’un espionnait mes conversations !",
@@ -43,7 +42,7 @@
     "Merci d'avoir mis cette défense !",
     "On a un GROS souci !",
     "La personne qui a ouvert ce foutu mail a permis au hacker de s’introduire dans la base de données !",
-    "Fait quelque chose, je t’en supplie ! Moi je vais aller protester contre le type qui a mis l’authentification multifacteur !",
+    "Fait quelque chose ! Moi je vais aller protester contre celui qui a mis l’authentification multifacteur !",
     "RÉVOLUTION !!!!!!!!"
   ]
 }
