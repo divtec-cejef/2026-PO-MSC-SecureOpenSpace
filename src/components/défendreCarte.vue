@@ -134,8 +134,7 @@ const scenarios = [
 ]
 
 const attackIndex = inject('attackIndex', ref(-1))
-const attackFinished = inject('attackFinished', () => {
-})
+const attackFinished = inject('attackFinished', (correctCard) => {})
 
 function buildAttack(i) {
   if (i < 0) return null
@@ -236,7 +235,7 @@ function judgeScan(scannedUid, wrongBase) {
   if (wasCorrect) {
     // Attaque réussie : on oublie l'état, le prochain défi repartira de zéro.
     forgetState()
-    attackFinished()
+    attackFinished(correctCard)
   } else {
     wrongAttempts.value = wrongBase + 1
     saveState()
@@ -294,7 +293,7 @@ const recapAttaque = computed(() => cards[attack.value?.correctUid]?.recap || "A
 <style scoped>
 .defendre-carte {
   max-width: 500px;
-  margin: 1rem auto 0;
+  margin: 35% auto 0;
   padding: 0.8rem;
   background: #fbeaea;
   border: 1px solid #e6b6b6;
