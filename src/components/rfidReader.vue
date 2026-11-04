@@ -31,12 +31,12 @@
 
     <code-bare-reader ref="barcodeReader" :blocked="blocked"></code-bare-reader>
 
-    <div v-if="history.length" class="history">
-      <h3>Historique</h3>
-      <ul>
-        <li v-for="uid in (history.length > 10 ? 10 : history.length)">{{ history[uid - 1] }}</li> <!-- le +1 est ajouté car uid commence au chiffre 1 et pas à 0 -->
-      </ul>
-    </div>
+<!--    <div v-if="history.length" class="history">-->
+<!--      <h3>Historique</h3>-->
+<!--      <ul>-->
+<!--        <li v-for="uid in (history.length > 10 ? 10 : history.length)">{{ history[uid - 1] }}</li> &lt;!&ndash; le +1 est ajouté car uid commence au chiffre 1 et pas à 0 &ndash;&gt;-->
+<!--      </ul>-->
+<!--    </div>-->
   </div>
 </template>
 
