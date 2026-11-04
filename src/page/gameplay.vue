@@ -163,23 +163,30 @@ provide('attackFinished', onAttackFinished)
 </script>
 
 <template>
-  <!-- À 00:00, le Timer envoie "termine" et on va au Scoreboard -->
-  <Timer ref="timerRef" @termine="finDePartie" />
+  <v-img
+      :src="imgFondGame"
+      :class="{ 'fond-cache': afficherSalleAttente }"
+      :style="styleFondSalleAttente"
+      height="400"
+      cover
+  >
+    <!-- À 00:00, le Timer envoie "termine" et on va au Scoreboard -->
+    <Timer ref="timerRef" @termine="finDePartie" />
 
-  <Dialogue
-      v-if="pret && !dialoguesFinis && phase === 'dialogue'"
-      class="dialogue-bas"
-      :text="dialogues[currentDialogue]"
-      @next="nextDialogue"
-  />
+    <Dialogue
+        v-if="pret && !dialoguesFinis && phase === 'dialogue'"
+        class="dialogue-bas"
+        :text="dialogues[currentDialogue]"
+        @next="nextDialogue"
+    />
 
-  <!-- Toujours monté pour garder la connexion Arduino -->
-  <RfidReader
-      v-show="!pret || (phase === 'scan' && !dialoguesFinis)"
-      :blocked="scanBloque"
-      @connected="rfidConnecte = true"
-      class="rfidReader"
-  />
+    <!-- Toujours monté pour garder la connexion Arduino -->
+    <RfidReader
+        v-show="!pret || (phase === 'scan' && !dialoguesFinis)"
+        :blocked="scanBloque"
+        @connected="rfidConnecte = true"
+        class="rfidReader"
+    />
 
   <!-- Popup "bonne défense" : disparaît toute seule après 10 secondes -->
   <Popup
@@ -188,9 +195,10 @@ provide('attackFinished', onAttackFinished)
       :variable-necessaire="carteReussie?.name"
       :time-before-disapearing="10"
   />
+  </v-img>
 </template>
 
-<style>
+<style scoped>
 p {
   color: gray;
 }
@@ -210,23 +218,11 @@ p {
   z-index: 1;
 }
 
-/* Image de jeu (the_open_space) un peu transparente :
-   1 = opaque, 0 = invisible. Change la valeur pour ajuster. */
-.v-img:not(.fond-cache) :deep(.v-img__img) {
-  opacity: 0.7;
-}
 
 /* Cache the_open_space pour laisser voir la salle d'attente en dessous.
    Le v-img garde toujours the_open_space comme src, donc sa taille ne change pas. */
 .fond-cache :deep(.v-img__img) {
   opacity: 0;
   transition: none;
-}
-
-body {
-  background-image: url('/src/img/the_open_space.png');
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  background-size: cover;
 }
 </style>
