@@ -6,6 +6,8 @@ import { ref, computed, provide, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import dialogueJeu from "../JSON/dialogues.json"
 import { nouvellePartie, terminerPartie } from "../components/partie.js"
+import imgSalleAttente from "../img/Salle_attente.png"
+import imgFondGame from "../img/the_open_space.png"
 
 const router = useRouter()
 const route = useRoute()
@@ -63,6 +65,28 @@ watch(pret, (estPret) => {
 // Phases du jeu
 const phase = ref('dialogue')
 const dialoguesFinis = ref(false)
+
+// Image de fond : salle d'attente dès le début (connexion RFID incluse) et
+// pendant les 2 premiers textes ("Salut !..." et "Tu arrives pile à temps..."),
+// puis the_open_space pour tout le reste de la partie
+const afficherSalleAttente = computed(() =>
+    currentSetIndex.value === 0 &&
+    phase.value === 'dialogue' &&
+    currentDialogue.value < 2
+)
+
+// la salle d'attente est posée en fond du v-img (sous l'image the_open_space)
+// (uniquement quand elle doit être visible, sinon elle transparaîtrait à travers
+// l'image de jeu devenue un peu transparente)
+const styleFondSalleAttente = computed(() =>
+    afficherSalleAttente.value
+        ? {
+          backgroundImage: `url(${imgSalleAttente})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center'
+        }
+        : {}
+)
 
 // Bloquer le scan pendant les dialogues
 const scanBloque = computed(() =>
@@ -123,22 +147,31 @@ provide('attackFinished', onAttackFinished)
 </script>
 
 <template>
-  <!-- À 00:00, le Timer envoie "termine" et on va au Scoreboard -->
-  <Timer ref="timerRef" @termine="finDePartie" />
+  <v-img
+      :src="imgFondGame"
+      :class="{ 'fond-cache': afficherSalleAttente }"
+      :style="styleFondSalleAttente"
+      height="400"
+      cover
+  >
+    <!-- À 00:00, le Timer envoie "termine" et on va au Scoreboard -->
+    <Timer ref="timerRef" @termine="finDePartie" />
 
-  <Dialogue
-      v-if="pret && !dialoguesFinis && phase === 'dialogue'"
-      :text="dialogues[currentDialogue]"
-      @next="nextDialogue"
-  />
+    <Dialogue
+        v-if="pret && !dialoguesFinis && phase === 'dialogue'"
+        class="dialogue-bas"
+        :text="dialogues[currentDialogue]"
+        @next="nextDialogue"
+    />
 
-  <!-- Toujours monté pour garder la connexion Arduino -->
-  <RfidReader
-      v-show="!pret || (phase === 'scan' && !dialoguesFinis)"
-      :blocked="scanBloque"
-      @connected="rfidConnecte = true"
-      class="rfidReader"
-  />
+    <!-- Toujours monté pour garder la connexion Arduino -->
+    <RfidReader
+        v-show="!pret || (phase === 'scan' && !dialoguesFinis)"
+        :blocked="scanBloque"
+        @connected="rfidConnecte = true"
+        class="rfidReader"
+    />
+  </v-img>
 </template>
 
 <style scoped>
@@ -152,5 +185,29 @@ p {
 
 .rfidReader {
   margin: 10% auto auto;
+}
+
+/* Zone de texte collée en bas du v-img, toujours au premier plan
+   (sans effet sur le Timer et le RfidReader) */
+.v-img .dialogue-bas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1%;
+  margin: 0;
+  z-index: 1;
+}
+
+/* Image de jeu (the_open_space) un peu transparente :
+   1 = opaque, 0 = invisible. Change la valeur pour ajuster. */
+.v-img:not(.fond-cache) :deep(.v-img__img) {
+  opacity: 0.7;
+}
+
+/* Cache the_open_space pour laisser voir la salle d'attente en dessous.
+   Le v-img garde toujours the_open_space comme src, donc sa taille ne change pas. */
+.fond-cache :deep(.v-img__img) {
+  opacity: 0;
+  transition: none;
 }
 </style>

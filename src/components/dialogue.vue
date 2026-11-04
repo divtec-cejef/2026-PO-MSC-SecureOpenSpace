@@ -1,6 +1,6 @@
 <template>
   <div class="zoneTexte" v-if="showBubble" @click="handleClick">
-    <img src="../assets/zone_texte.png" alt="Zone de text du jeu" height="251" width="725" />
+    <img src="../img/zone_texte.png" alt="Zone de text du jeu" height="221" width="695" />
     <p class="dialogue" ref="dialogueEl"></p>
   </div>
 </template>
@@ -215,6 +215,7 @@ onBeforeUnmount(() => {
   max-width: 625px;
   margin: 0;
   white-space: pre-wrap;
+  color: white;
 }
 
 .zoneTexte p,

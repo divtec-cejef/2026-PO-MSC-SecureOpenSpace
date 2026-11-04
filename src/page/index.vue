@@ -1,6 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router'
-import imgTest from '../img/pixilart-drawing.png'
+import imgFondAccueil from '../img/pixilart-drawing.png'
 
 const router = useRouter()
 
@@ -24,7 +24,7 @@ function credit() {
 
 <template>
   <v-img
-      :src="imgTest"
+      :src="imgFondAccueil"
       height="400"
       cover
   >
