@@ -210,4 +210,11 @@ p {
   opacity: 0;
   transition: none;
 }
+
+body {
+  background-image: url('/src/img/the_open_space.png');
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-size: cover;
+}
 </style>
