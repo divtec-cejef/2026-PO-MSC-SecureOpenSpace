@@ -2,6 +2,7 @@
 import Dialogue from "../components/dialogue.vue";
 import RfidReader from "../components/rfidReader.vue";
 import Timer from "../components/timer.vue";
+import Popup from "../components/popUp.vue";
 import { ref, computed, provide, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import dialogueJeu from "../JSON/dialogues.json"
@@ -54,6 +55,10 @@ function nextDialogue() {
     currentDialogue.value++
   } else {
     phase.value = 'scan'
+
+    if (carteReussie.value != null){
+    showReussite.value = true
+    }
   }
 }
 
@@ -64,9 +69,20 @@ const attackIndex = computed(() =>
         : -1
 )
 
-// Appelé par DefendreCarte quand l'attaque est contrée
-function onAttackFinished() {
+// --- Popup "bonne défense" ---
+// Affichée quelques secondes en bas à droite quand une attaque est contrée.
+const showReussite = ref(false)
+// Infos (JSON) de la carte qui vient de réussir : { name, counters, info, hint, ... }
+const carteReussie = ref(null)
+
+// Appelé par DefendreCarte quand l'attaque est contrée.
+// correctCard = les infos de la carte qui vient de réussir (peut être null si
+// elle n'existe pas dans CarteInfo.json).
+function onAttackFinished(correctCard) {
   if (!pret.value || phase.value !== 'scan') return
+
+  // On garde la carte réussie et on affiche la popup
+  carteReussie.value = correctCard
 
   if (currentSetIndex.value < dialogueSets.length - 1) {
     currentSetIndex.value++
@@ -101,15 +117,19 @@ provide('attackFinished', onAttackFinished)
       @connected="rfidConnecte = true"
       class="rfidReader"
   />
+
+  <!-- Popup "bonne défense" : disparaît toute seule après 10 secondes -->
+  <Popup
+      v-model="showReussite"
+      text-affiche="Vous pouvez mettre de côté la carte : "
+      :variable-necessaire="carteReussie?.name"
+      :time-before-disapearing="10"
+  />
 </template>
 
-<style scoped>
+<style>
 p {
   color: gray;
-}
-
-.scan-zone {
-  text-align: center;
 }
 
 .rfidReader {

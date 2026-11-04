@@ -104,6 +104,7 @@ function handleNewUid(uid, source = 'rfid') {
   lastScanSource.value = source
   history.value.unshift(uid)
   scanPulse.value = uid
+  // console.log("RFID READER LIT : " + scanPulse.value)
   nextTick(() => {
     scanPulse.value = ''
   })
