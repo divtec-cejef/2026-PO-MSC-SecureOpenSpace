@@ -157,8 +157,8 @@ code {
 }
 
 #app {
-  width: 68%;
-  border-inline-start: 1px solid var(--border);
+  /*width: 68%;*/
+  /*border-inline-start: 1px solid var(--border);*/
   max-width: 100%;
   margin: 0 auto;
   text-align: center;
