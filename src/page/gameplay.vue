@@ -3,7 +3,7 @@ import Dialogue from "../components/dialogue.vue";
 import RfidReader from "../components/rfidReader.vue";
 import Timer from "../components/timer.vue";
 import Popup from "../components/popUp.vue";
-import { ref, computed, provide, watch } from 'vue'
+import { ref, computed, provide, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import dialogueJeu from "../JSON/dialogues.json"
 import { nouvellePartie, terminerPartie } from "../components/partie.js"
@@ -13,7 +13,7 @@ import imgFondGame from "../img/the_open_space.png"
 const router = useRouter()
 const route = useRoute()
 
-// Récupérer le scénario choisi
+// Scénario choisi (1 ou 2)
 const scenario = Number(route.query.scenario) === 2 ? 2 : 1
 
 // Nouvelle partie
@@ -22,15 +22,14 @@ nouvellePartie()
 // Minuteur
 const timerRef = ref(null)
 
-// Fin de partie (temps écoulé OU dernière attaque contrée) : on marque la
-// partie comme terminée (le Scoreboard affichera alors le résumé), puis on y va.
+// Fin de partie (temps écoulé OU dernière attaque contrée)
 function finDePartie() {
   // Ici tu peux enregistrer le score dans Supabase (avec await) avant la redirection
   terminerPartie()
-  router.push('/Scoreboard')
+  router.push('/')
 }
 
-// Toutes les attaques du JSON
+// Attaques du JSON, découpées selon le scénario
 const toutesLesAttaques = Object.keys(dialogueJeu)
 
 // Séparer les attaques selon le scénario
@@ -51,12 +50,8 @@ const currentDialogue = ref(0)
 // Connexion RFID
 const rfidConnecte = ref(false)
 const ignorerRfid = ref(false)
+const pret = computed(() => rfidConnecte.value || ignorerRfid.value)
 
-const pret = computed(() =>
-    rfidConnecte.value || ignorerRfid.value
-)
-
-// Démarrer le minuteur
 watch(pret, (estPret) => {
   if (estPret) {
     timerRef.value?.demarrer()
@@ -67,9 +62,12 @@ watch(pret, (estPret) => {
 const phase = ref('dialogue')
 const dialoguesFinis = ref(false)
 
-// Image de fond : salle d'attente dès le début (connexion RFID incluse) et
-// pendant les 2 premiers textes ("Salut !..." et "Tu arrives pile à temps..."),
-// puis the_open_space pour tout le reste de la partie
+// Popup "bonne défense" (déclarée AU NIVEAU DU SCRIPT, pas dans un computed)
+const showReussite = ref(false)
+// Infos (JSON) de la carte qui vient de réussir
+const carteReussie = ref(null)
+
+// Fond : salle d'attente au début, puis the_open_space
 const afficherSalleAttente = computed(() =>
     currentSetIndex.value === 0 &&
     phase.value === 'dialogue' &&
@@ -101,7 +99,7 @@ function nextDialogue() {
     currentDialogue.value++
   } else {
     phase.value = 'scan'
-
+    // La carte de l'attaque précédente peut maintenant être mise de côté
     if (carteReussie.value != null){
     showReussite.value = true
     }
@@ -117,28 +115,26 @@ const attackIndex = computed(() => {
   ) {
     return -1
   }
-
-// --- Popup "bonne défense" ---
-// Affichée quelques secondes en bas à droite quand une attaque est contrée.
-const showReussite = ref(false)
-// Infos (JSON) de la carte qui vient de réussir : { name, counters, info, hint, ... }
-const carteReussie = ref(null)
-
-  // Scénario 1 : index 0, 1, 2, 3
-  // Scénario 2 : index 4, 5, 6, 7
+  // Scénario 1 : 0..3 | Scénario 2 : 4..7
   return scenario === 1
       ? currentSetIndex.value
       : currentSetIndex.value + 4
 })
 
+// Verrou anti double-déclenchement
+let enCours = false
+
 // Appelé par DefendreCarte quand l'attaque est contrée.
-// correctCard = les infos de la carte qui vient de réussir (peut être null si
-// elle n'existe pas dans CarteInfo.json).
-function onAttackFinished(correctCard) {
-  if (!pret.value || phase.value !== 'scan') return
+async function onAttackFinished(correctCard) {
+  if (enCours || !pret.value || phase.value !== 'scan') return
+  enCours = true
 
   // On garde la carte réussie et on affiche la popup
   carteReussie.value = correctCard
+
+  // Laisse Vue terminer le rendu en cours avant de changer d'état
+  // (évite "Cannot read properties of null (reading 'emitsOptions')")
+  await nextTick()
 
   if (currentSetIndex.value < dialogueSets.length - 1) {
 
@@ -146,13 +142,14 @@ function onAttackFinished(correctCard) {
     currentSetIndex.value++
     currentDialogue.value = 0
     phase.value = 'dialogue'
-
+    enCours = false
   } else {
 
     // Toutes les attaques du scénario sont terminées
     dialoguesFinis.value = true
 
     timerRef.value?.arreter()
+    await nextTick()
     finDePartie()
   }
 }
