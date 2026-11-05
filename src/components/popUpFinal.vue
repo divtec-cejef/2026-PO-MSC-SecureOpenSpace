@@ -1,7 +1,7 @@
 <template>
-  <!-- Pop up finale : liste TOUTES les cartes fausses jouées depuis le début,
-       regroupées par attaque. Téléportée dans body pour passer par-dessus
-       toute la page. -->
+  <!-- Pop up finale : liste les cartes fausses jouées depuis le début,
+       regroupées par attaque, sans doublon. Téléportée dans body pour passer
+       par-dessus toute la page. -->
   <Teleport to="body">
     <div
         v-if="modelValue"
@@ -43,8 +43,8 @@
 
             <ul class="fail-popup__list">
               <li
-                  v-for="(entry, index) in group.entries"
-                  :key="index"
+                  v-for="entry in group.entries"
+                  :key="entry.cardName"
                   class="fail-popup__entry fail-popup__entry--wrong"
               >
                 <span class="fail-popup__entry-icon">❌</span>
@@ -95,10 +95,9 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
-// --- Erreurs regroupées par attaque, dans l'ordre où elles sont apparues ---
+// Erreurs regroupées par attaque, sans doublon
 // [{ attackName, correctCardName, entries: [...] }, ...]
-// correctCardName est porté par le groupe : toutes les erreurs d'une même
-// attaque ont la même bonne carte, on la prend sur la première.
+// Une même mauvaise carte n'apparaît qu'une seule fois par attaque.
 const wrongDefensesByAttack = computed(() => {
   const groups = []
 
@@ -115,7 +114,10 @@ const wrongDefensesByAttack = computed(() => {
       groups.push(group)
     }
 
-    group.entries.push(entry)
+    const dejaPresente = group.entries.some(e => e.cardName === entry.cardName)
+    if (!dejaPresente) {
+      group.entries.push(entry)
+    }
   }
 
   return groups

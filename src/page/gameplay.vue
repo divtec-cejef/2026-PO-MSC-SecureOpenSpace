@@ -24,7 +24,6 @@ const timerRef = ref(null)
 
 // Fin de partie (temps écoulé OU dernière attaque contrée)
 function finDePartie() {
-  // Ici tu peux enregistrer le score dans Supabase (avec await) avant la redirection
   terminerPartie()
   router.push('/')
 }
@@ -167,7 +166,7 @@ provide('attackFinished', onAttackFinished)
       height="400"
       cover
   >
-    <!-- À 00:00, le Timer envoie "termine" et on va au Scoreboard -->
+    <!-- À 00:00, le Timer envoie "termine" -->
     <Timer ref="timerRef" @termine="finDePartie" />
 
     <Dialogue

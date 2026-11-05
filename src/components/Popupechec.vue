@@ -2,10 +2,10 @@
   <Teleport to="body">
     <div v-if="visible" class="modal-backdrop" @click.self="emit('close')">
       <div class="fail-popup">
-        <button class="fail-popup__close" @click="emit('close')">✕</button>
         <div class="fail-popup__icon">⚠️</div>
         <h3 class="fail-popup__title">Résumé des défenses sur l'attaque</h3>
         <h4 class="defCorrect"> Défense correct : <i>{{cardAnswer}}</i></h4>
+        <h4 class="text_passer_attaque">Poser la défense correcte pour continuer.</h4>
 
         <ul class="fail-popup__list">
           <li
@@ -166,5 +166,9 @@ onBeforeUnmount(() => {
 .defCorrect {
   margin-top: 0;
   color: #00BF00;
+}
+
+.text_passer_attaque {
+  margin-top: -20px;
 }
 </style>

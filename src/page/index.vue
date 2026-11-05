@@ -1,8 +1,22 @@
 <script setup>
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import imgFondAccueil from '../img/pixilart-drawing.png'
+import PopUpFinal from '../components/popUpFinal.vue'
+import { defensesLog, resumeAAfficher } from '../components/partie.js'
 
 const router = useRouter()
+
+// Pendant combien de secondes le résumé de fin de partie ne peut pas être fermé
+const DUREE_VERROU_RESUME = 4
+
+// --- Résumé de fin de partie ---
+// On arrive ici juste après une partie terminée (temps écoulé OU dernière
+// attaque contrée) : terminerPartie() a mis resumeAAfficher à true, donc on
+// affiche le résumé. Le drapeau est remis à false tout de suite, donc le
+// résumé ne réapparaît pas si on revient plus tard sur la page.
+const showResume = ref(resumeAAfficher.value)
+resumeAAfficher.value = false
 
 function jouer(scenario) {
   router.push({
@@ -11,13 +25,7 @@ function jouer(scenario) {
   })
 }
 
-function score() {
-  console.log('Bouton Score cliqué')
-  router.push('/Scoreboard')
-}
-
 function credit() {
-  console.log('Bouton Credit cliqué')
   router.push('/credit')
 }
 </script>
@@ -36,34 +44,25 @@ function credit() {
 
     <div class="d-flex flex-column fill-height align-center justify-content">
 
-      <button
-          class="text-white-text-center-jouer1"
-          @click="jouer(1)"
-      >
+      <button class="text-white-text-center-jouer1" @click="jouer(1)">
         Scénario 1
       </button>
 
-      <button
-          class="text-white-text-center-jouer2"
-          @click="jouer(2)"
-      >
+      <button class="text-white-text-center-jouer2" @click="jouer(2)">
         Scénario 2
       </button>
 
-      <button
-          class="text-white-text-center-score"
-          @click="score"
-      >
-        Score
-      </button>
-
-      <button
-          class="text-white-text-center-credits"
-          @click="credit"
-      >
+      <button class="text-white-text-center-credits" @click="credit">
         Crédit
       </button>
     </div>
+
+    <!-- Résumé de fin de partie : impossible à fermer pendant les premières secondes -->
+    <PopUpFinal
+        v-model="showResume"
+        :entries="defensesLog"
+        :lock-seconds="DUREE_VERROU_RESUME"
+    />
   </v-img>
 </template>
 
@@ -102,17 +101,14 @@ button.text-white-text-center-jouer2 {
   padding: 20px 48px;
 }
 
-button.text-white-text-center-score,
 button.text-white-text-center-credits {
   margin-bottom: 25px;
 }
 
 button.text-white-text-center-jouer1:hover,
 button.text-white-text-center-jouer2:hover,
-button.text-white-text-center-score:hover,
 button.text-white-text-center-credits:hover {
   background: #ffffff;
   color: black;
 }
-
 </style>
