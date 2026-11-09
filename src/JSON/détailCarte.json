@@ -71,7 +71,7 @@
       "- Vérifier la sécurité des connexions."
     ]
   },
-  "SQLi": {
+  "XSS": {
     "name": "Protection des sites web",
     "description": "Cette carte permet de sécuriser les sites web contre les requêtes ou données malveillantes.",
     "principe": "Sécuriser les applications web afin que les données fournies par les utilisateurs ne puissent pas être interprétées comme du code ou des commandes.",
@@ -83,7 +83,7 @@
       "- Alerter en cas d’activité inhabituelle."
     ]
   },
-  "Vol de données": {
+  "SQLi": {
     "name": "Protection des données",
     "description": "Cette carte permet de sécuriser les données, aussi bien physiquement que numériquement.",
     "principe": "Sécuriser les applications web afin que les données fournies par les utilisateurs ne puissent pas être interprétées comme du code ou des commandes.",

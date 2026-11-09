@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import imgFondAccueil from '../img/pixilart-drawing.png'
+import imgFondAccueil from '../img/pixilart-drawing_tailleX5.png'
 import PopUpFinal from '../components/popUpFinal.vue'
 import { defensesLog, resumeAAfficher } from '../components/partie.js'
 

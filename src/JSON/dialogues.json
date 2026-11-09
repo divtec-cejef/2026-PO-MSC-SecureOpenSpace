@@ -33,12 +33,12 @@
     "Pardon de vous importuner, j’ai une alerte de Windows Defender, pouvez-vous m’aider... ?",
     "Je suis allé sur ce site, comme à mon habitude, et depuis j’ai l’impression que quelqu’un intercepte mes communications... "
   ],
-  "textgSQLi": [
+  "textVolDeDonnées": [
     "Je n’en reviens pas… Quelqu’un espionnait mes conversations !",
     "Poussez-moi excusezvous c'est URGENT !",
     "J’ai vu une connexion étrange dans les logs de mon site mais je ne sais pas comment régler le problème !"
   ],
-  "textVolDeDonnées": [
+  "textgSQLi": [
     "Merci d'avoir mis cette défense !",
     "On a un GROS souci !",
     "La personne qui a ouvert ce foutu mail a permis au hacker de s’introduire dans la base de données !",

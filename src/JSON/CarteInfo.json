@@ -49,7 +49,7 @@
   },
   "41129fa605b85": {
     "name": "Protection des sites web",
-    "counters": "Injection SQL",
+    "counters": "Cross-Site Scripting",
     "info": "Cette carte permet de sécuriser les sites web contre les requêtes ou données malveillantes.",
     "hint": "Y'a une limite de caractères pour l'e-mail.",
     "codeBarre": "1233548945598",
@@ -57,7 +57,7 @@
   },
   "4929fa605b85": {
     "name": "Protection des données",
-    "counters": "Vol de données",
+    "counters": "Injection SQL",
     "info": "Cette carte permet de sécuriser les données, aussi bien physiquement que numériquement.",
     "hint": "Cerbers ne sera pas d'une grande utilité...",
     "codeBarre": "9874157321896",
