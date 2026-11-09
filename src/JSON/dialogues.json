@@ -1,0 +1,48 @@
+{
+  "textPhishing": [
+    "Salut ! Tu dois sûrement être le nouveau de la cybersécurité !",
+    "Tu arrives pile à temps ! Tu vas pouvoir nous aider avec ce petit souci...",
+    "Nous avons eu un souci avec un gars du secrétariat. Il a cliqué sur un mail que sa collègue lui avait envoyé mais son compte a été piraté la veille.",
+    "Il faut vite faire quelque chose !"
+  ],
+  "textZIPBomb": [
+    "Parfait ! Maintenant qu'on a cette défense, on ne se fera plus attaquer par les mails !",
+    "Excusez-moi de casser l’ambiance, mais je crois bien qu’on a détecté une intrusion dans notre infrastructure.",
+    "Certains ordinateurs sont en train de perdre le contrôle !"
+  ],
+  "textRansomware": [
+    "[glitch]Ouf, on l’a évité de peu !",
+    "[glitch]Bon, la bonne nouvelle c’est, qu’effectivement, l’attaque précédente a été contrée.",
+    "[glitch]La mauvaise c’est qu’elle a été contrée trop tard !",
+    "[glitch]Nos données commencent toutes à nous échapper et à être cryptées !"
+  ],
+  "textDDoS": [
+    "Encore une attaque de contrée, bien joué !",
+    "Pardon de gâcher l’ambiance mais je crois bien que notre serveur a un problème...",
+    "Il faut que vous veniez avant que cela n’empire !"
+  ],
+  "textBrutForce": [
+    "Salut ! Tu dois sûrement être le nouveau de la cybersécurité !",
+    "Tu arrives pile à temps ! Tu vas pouvoir nous aider avec ce petit souci...",
+    "Il y a des employés qui se plaignent que leur mot de passe ne fonctionne plus.",
+    "C’est comme si quelqu’un avait pu le deviner et l’avait changé !"
+  ],
+  "textManInTheMiddle": [
+    "Bonne idée d'avoir mis cette défense !",
+    "Mais vous vous êtes fait des ennemis au sein de l’entreprise...",
+    "Pardon de vous importuner, j’ai une alerte de Windows Defender, pouvez-vous m’aider... ?",
+    "Je suis allé sur ce site, comme à mon habitude, et depuis j’ai l’impression que quelqu’un intercepte mes communications... "
+  ],
+  "textVolDeDonnées": [
+    "Je n’en reviens pas… Quelqu’un espionnait mes conversations !",
+    "Poussez-moi excusez vous c'est URGENT !",
+    "J’ai vu une connexion étrange dans les logs de mon site, mais je ne sais pas comment régler le problème !"
+  ],
+  "textgSQLi": [
+    "Merci d'avoir mis cette défense !",
+    "On a un GROS souci !",
+    "La personne qui a ouvert ce foutu mail a permis au hacker de s’introduire dans la base de données !",
+    "Fais quelque chose ! Moi je vais aller protester contre celui qui a mis l’authentification multifacteur !",
+    "RÉVOLUTION !!!!!!!!"
+  ]
+}
