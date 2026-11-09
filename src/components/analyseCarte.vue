@@ -20,7 +20,6 @@ import { computed, watch } from 'vue'
 
 // Les DEUX JSON sont conservés
 import cards from '../JSON/CarteInfo.json'
-import infoCodeBarre from '../JSON/infoCodeBarre.json'
 
 const props = defineProps({
   uid: {

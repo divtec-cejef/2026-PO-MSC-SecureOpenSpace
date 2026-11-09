@@ -53,7 +53,7 @@
     "info": "Cette carte permet de sécuriser les sites web contre les requêtes ou données malveillantes.",
     "hint": "Y'a une limite de caractères pour l'e-mail.",
     "codeBarre": "1233548945598",
-    "recap": "Un hacker s'est introduit dans la base de donnée."
+    "recap": "Une connexion étrange dans les logs a été détecté."
   },
   "4929fa605b85": {
     "name": "Protection des données",
@@ -61,6 +61,6 @@
     "info": "Cette carte permet de sécuriser les données, aussi bien physiquement que numériquement.",
     "hint": "Cerbers ne sera pas d'une grande utilité...",
     "codeBarre": "9874157321896",
-    "recap": "Une connexion étrange dans les logs a été détecté."
+    "recap": "Un hacker s'est introduit dans la base de donnée."
   }
 }
