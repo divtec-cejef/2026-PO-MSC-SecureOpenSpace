@@ -7,8 +7,8 @@ import { ref, computed, provide, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import dialogueJeu from "../JSON/dialogues.json"
 import { nouvellePartie, terminerPartie } from "../components/partie.js"
-import imgSalleAttente from "../img/Salle_attente.png"
-import imgFondGame from "../img/the_open_space.png"
+import imgSalleAttente from "../img/Salle_attente_TX5.png"
+import imgFondGame from "../img/the_open_space_TX5.png"
 
 const router = useRouter()
 const route = useRoute()

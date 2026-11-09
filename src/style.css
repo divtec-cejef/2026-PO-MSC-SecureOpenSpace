@@ -296,7 +296,7 @@ code {
 }
 
 body {
-  background-image: url('/src/img/pixilart-drawing.png');
+  /*background-image: url('/src/img/pixilart-drawing.png');*/
   background-repeat: no-repeat;
   background-attachment: fixed;
   background-size: cover;
