@@ -44,7 +44,7 @@
       </template>
 
       <!-- Pop-up de résumé des erreurs (composant dédié) -->
-      <PopupEchec
+      <PopUpEchec
           :visible="showFailPopup"
           :errors="lastThreeErrors"
           :card-answer="correctCardName"
@@ -63,7 +63,7 @@
 import {ref, computed, watch, onMounted, inject} from 'vue'
 import cards from '../JSON/CarteInfo.json'
 import PopUpFinal from './popUpFinal.vue'
-import PopupEchec from './popupEchec.vue'
+import PopUpEchec from './popUpEchec.vue'
 import {defensesLog} from './partie.js'
 
 const showFailPopup = ref(false)
