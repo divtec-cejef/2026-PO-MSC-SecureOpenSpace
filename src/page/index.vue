@@ -70,11 +70,11 @@ function credit() {
 h1 button.titre {
   text-align: center;
   color: white;
-  background-color: rgba(0, 0, 0, 0.7);
+  background-color: rgba(0, 0, 0, 1);
   display: inline-block;
   padding: 30px 30px;
   border-radius: 5px;
-  margin: 50px auto 0;
+  margin: 100px auto 0;
   pointer-events: none;
 }
 
@@ -87,12 +87,12 @@ button {
   color: white;
   cursor: pointer;
   transition: background-color 0.5s ease;
-  background-color: rgb(71 71 71 / 0.75);
+  background-color: rgb(71 71 71 / 1);
 }
 
 button.text-white-text-center-jouer1 {
   margin-bottom: 25px;
-  margin-top: 100px;
+  margin-top: 150px;
   padding: 20px 48px;
 }
 
@@ -110,5 +110,6 @@ button.text-white-text-center-jouer2:hover,
 button.text-white-text-center-credits:hover {
   background: #ffffff;
   color: black;
+  text-align: center;
 }
 </style>
