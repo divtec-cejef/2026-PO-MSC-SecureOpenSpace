@@ -12,6 +12,7 @@
     <div v-if="mode === 'info'">
       <AnalyseCarte
           :uid="lastUid"
+          :scan-pulse="scanPulse"
           :wrong-attempts="wrongAttempts"
           :open-detail-pulse="openDetailPulse"
           :source="lastScanSource"
@@ -19,7 +20,7 @@
       />
     </div>
     <div v-else-if="mode === 'defendre'">
-     <DefendreCarte
+      <DefendreCarte
           :uid="lastUid"
           :scan-pulse="scanPulse"
           :auto-start="true"
@@ -41,7 +42,7 @@
 </template>
 
 <script setup>
-import {ref, computed, onMounted, onBeforeUnmount, nextTick, watch} from 'vue'
+import {ref, onMounted, onBeforeUnmount, nextTick, watch} from 'vue'
 import AnalyseCarte from "./analyseCarte.vue"
 import DefendreCarte from "./défendreCarte.vue"
 import CodeBareReader from "./codeBareReader.vue"
@@ -56,7 +57,7 @@ const props = defineProps({
   blocked: {type: Boolean, default: false},
 })
 
-watch(() => props.blocked, (b) => console.log('blocked =', b), { immediate: true })
+watch(() => props.blocked, (b) => console.log('blocked =', b), {immediate: true})
 
 const barcodeReader = ref(null)
 
@@ -64,14 +65,10 @@ const connected = ref(false)
 const lastUid = ref('')
 const history = ref([])
 
-// "Pulse" de scan : prend la valeur de l'UID scanné, puis se vide juste après.
-// Permet de détecter un VRAI événement de scan à chaque fois, même si la même
-// carte est scannée deux fois de suite (contrairement à lastUid qui ne change
-// pas de valeur dans ce cas, donc ne redéclenche aucun watch côté Vue).
-const scanPulse = ref('')
+// Prend une nouvelle valeur à CHAQUE scan, même si c'est la même carte
+const scanPulse = ref(0)
 
-// Attaque en cours + statut du défi, gérés ICI aussi (même raison que
-// wrongAttempts), pour que l'attaque reste visible même en mode "Info".
+const wrongAttempts = ref(0)
 const attack = ref(null)
 const started = ref(false)
 
@@ -83,38 +80,30 @@ let reader = null
 let keepReading = true
 
 const lastScanSource = ref('rfid')
+const openDetailPulse = ref(0)
 
 async function chooseDefendre() {
   mode.value = 'defendre'
   if (lastUid.value) {
-    await nextTick() // attend que DefendreCarte soit bien monté avant d'envoyer le pulse
-    scanPulse.value = lastUid.value
     await nextTick()
-    scanPulse.value = ''
+    scanPulse.value++
   }
 }
 
-function handleNewUid(uid, source = 'rfid') {
-  // Pas d'UID, ou dialogue en cours : la carte est ignorée
+function handleNewUid(rawUid, source = 'rfid') {
+  const uid = (rawUid || '').trim().toLowerCase()
   if (!uid || props.blocked) return
 
-  barcodeReader.value?.close() // une carte est scannée (bonne ou fausse) : la pop-up se ferme
+  barcodeReader.value?.close()
 
   lastUid.value = uid
   lastScanSource.value = source
   history.value.unshift(uid)
-  scanPulse.value = uid
-  // console.log("RFID READER LIT : " + scanPulse.value)
-  nextTick(() => {
-    scanPulse.value = ''
-  })
 
-  // NOUVEAU : prévient la page parente qu'un scan vient d'avoir lieu
+  scanPulse.value++
+
   emit('scan', uid, source)
 }
-
-// Utilisé par AnalyseCarte (prop :open-detail-pulse), non modifié
-const openDetailPulse = ref(0)
 
 // --- CONNEXION ARDUINO (WEB SERIAL API) ---
 async function openAndStart(chosenPort) {
@@ -166,27 +155,31 @@ onMounted(() => {
 
 async function readLoop() {
   const decoder = new TextDecoderStream()
-  port.readable.pipeTo(decoder.writable) // SANS await : il ne se termine qu'à la fermeture du port
+  port.readable.pipeTo(decoder.writable)
   reader = decoder.readable.getReader()
   let buffer = ''
   while (keepReading) {
     const {value, done} = await reader.read()
     if (done) break
     buffer += value
-    if (buffer.includes('\n')) {
-      const uid = buffer.replace(/[\r\n]/g, '')
-      handleNewUid(uid)
-      buffer = ''
+
+    const lines = buffer.split('\n')
+    buffer = lines.pop() || ''
+
+    for (const line of lines) {
+      const uid = line.trim()
+      if (uid) {
+        console.log('UID reçu Arduino :', uid)
+        handleNewUid(uid)
+      }
     }
   }
 }
 
 onBeforeUnmount(async () => {
   keepReading = false
-  if (reader) await reader.cancel().catch(() => {
-  })
-  if (port) await port.close().catch(() => {
-  })
+  if (reader) await reader.cancel().catch(() => {})
+  if (port) await port.close().catch(() => {})
 })
 </script>
 
@@ -209,36 +202,5 @@ button {
 
 button:hover {
   background: #e0e0e0;
-}
-
-.result {
-  margin-top: 1rem;
-  padding: 0.8rem;
-  background: #eafbea;
-  border: 1px solid #b6e6b6;
-  border-radius: 6px;
-}
-
-.history {
-  margin-top: 8rem;
-  text-align: left;
-  border: gray solid 1px;
-  background: #e3e3e3;
-  border-radius: 6px;
-}
-
-.history h3 {
-  margin: 1rem;
-}
-
-.history ul {
-  list-style: none;
-  padding: 0;
-}
-
-.history li {
-  margin: auto 1rem;
-  padding: 0.3rem 0;
-  border-bottom: 1px solid #eee;
 }
 </style>

@@ -93,8 +93,8 @@ const props = defineProps({
     default: ''
   },
   scanPulse: {
-    type: String,
-    default: ''
+    type: Number,
+    default: 0
   },
   wrongAttempts: {
     type: Number,
@@ -213,7 +213,7 @@ function resetForScenario() {
   saveState()
 }
 
-function judgeScan(scannedUid, wrongBase) {
+function judgeScan(scannedUid) {
   if (!scannedUid || !attack.value) return
   currentScanUid.value = scannedUid
   const wasCorrect = scannedUid === attack.value.correctUid
@@ -229,7 +229,6 @@ function judgeScan(scannedUid, wrongBase) {
   }
 
   // Garde la défense dans le log de la pop up finale, et prévient le parent.
-  defensesLog.value.push(entry)
   onLogDefense(entry)
 
   if (wasCorrect) {
@@ -237,25 +236,18 @@ function judgeScan(scannedUid, wrongBase) {
     forgetState()
     attackFinished(correctCard)
   } else {
-    wrongAttempts.value = wrongBase + 1
+    wrongAttempts.value = wrongAttempts.value + 1
     saveState()
   }
 }
 
 onMounted(() => {
-  let wrongBase = props.wrongAttempts
-
   if (saved?.attackIndex !== attackIndex.value) {
     resetForScenario()
-    wrongBase = 0
   }
 
   if (props.autoStart && !started.value) {
     startChallenge()
-  }
-
-  if (props.autoStart || started.value) {
-    judgeScan(props.uid, wrongBase)
   }
 })
 
@@ -271,9 +263,13 @@ watch(attackIndex, (i, oldI) => {
   }
 })
 
-watch(() => props.uid, (newUid) => {
-  if (props.autoStart || started.value) {
-    judgeScan(newUid, props.wrongAttempts)
+watch(() => props.scanPulse, (newPulse, oldPulse) => {
+  if (
+      newPulse !== oldPulse &&
+      (props.autoStart || started.value)
+  ) {
+    console.log('Scan reçu :', props.uid, 'Pulse :', newPulse)
+    judgeScan(props.uid)
   }
 })
 
@@ -307,12 +303,12 @@ const recapAttaque = computed(() => cards[attack.value?.correctUid]?.recap || "A
   text-align: center;
 }
 
-.debug {
+/*.debug {
   font-size: 0.8rem;
   color: gray;
   font-family: monospace;
 }
-
+*/
 button {
   padding: 0.6rem 1.2rem;
   font-size: 1rem;
@@ -337,11 +333,11 @@ button:hover {
   border-radius: 6px;
 }
 
-.result--success {
+/*.result--success {
   background: #eafbea;
   border: 1px solid #b6e6b6;
 }
-
+*/
 .result--error {
   background: #fdf3ea;
   border: 1px solid #e6cfb6;
