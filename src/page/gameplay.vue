@@ -22,14 +22,16 @@ nouvellePartie()
 // Minuteur
 const timerRef = ref(null)
 
-// Fin de partie (temps écoulé OU dernière attaque contrée)
+// Fin de partie (temps écoulé OU dialogues de fin terminés)
 function finDePartie() {
   terminerPartie()
   router.push('/')
 }
 
-// Attaques du JSON, découpées selon le scénario
-const toutesLesAttaques = Object.keys(dialogueJeu)
+// Attaques du JSON (on exclut explicitement le texte de fin)
+const toutesLesAttaques = Object.keys(dialogueJeu).filter(
+    (cle) => cle !== 'texteFinPartie'
+)
 
 // Séparer les attaques selon le scénario
 const dialogueSets = scenario === 1
@@ -39,9 +41,16 @@ const dialogueSets = scenario === 1
 // Index dans le scénario actuel (0 à 3)
 const currentSetIndex = ref(0)
 
-// Dialogues de l'attaque actuelle
+// Phases du jeu : 'dialogue' | 'scan' | 'fin'
+// (déclarée avant `dialogues`, car utilisée dedans)
+const phase = ref('dialogue')
+const dialoguesFinis = ref(false)
+
+// Dialogues affichés : ceux de l'attaque en cours, ou ceux de fin de partie
 const dialogues = computed(() =>
-    dialogueJeu[dialogueSets[currentSetIndex.value]] ?? []
+    phase.value === 'fin'
+        ? (dialogueJeu.texteFinPartie ?? [])
+        : (dialogueJeu[dialogueSets[currentSetIndex.value]] ?? [])
 )
 
 const currentDialogue = ref(0)
@@ -57,11 +66,7 @@ watch(pret, (estPret) => {
   }
 })
 
-// Phases du jeu
-const phase = ref('dialogue')
-const dialoguesFinis = ref(false)
-
-// Popup "bonne défense" (déclarée AU NIVEAU DU SCRIPT, pas dans un computed)
+// Popup "bonne défense"
 const showReussite = ref(false)
 // Infos (JSON) de la carte qui vient de réussir
 const carteReussie = ref(null)
@@ -73,9 +78,8 @@ const afficherSalleAttente = computed(() =>
     currentDialogue.value < 2
 )
 
-// la salle d'attente est posée en fond du v-img (sous l'image the_open_space)
-// (uniquement quand elle doit être visible, sinon elle transparaîtrait à travers
-// l'image de jeu devenue un peu transparente)
+// La salle d'attente est posée en fond du v-img (sous l'image the_open_space),
+// uniquement quand elle doit être visible
 const styleFondSalleAttente = computed(() =>
     afficherSalleAttente.value
         ? {
@@ -86,26 +90,29 @@ const styleFondSalleAttente = computed(() =>
         : {}
 )
 
-// Bloquer le scan pendant les dialogues
+// Le scan n'est possible qu'en phase 'scan' et une fois le RFID prêt
 const scanBloque = computed(() =>
-    !pret.value ||
-    (!dialoguesFinis.value && phase.value === 'dialogue')
+    !pret.value || phase.value !== 'scan'
 )
 
 // Passer au dialogue suivant
 function nextDialogue() {
   if (currentDialogue.value < dialogues.value.length - 1) {
     currentDialogue.value++
+  } else if (phase.value === 'fin') {
+    // Dernier texte de fin affiché : on quitte la partie
+    dialoguesFinis.value = true
+    finDePartie()
   } else {
     phase.value = 'scan'
     // La carte de l'attaque précédente peut maintenant être mise de côté
-    if (carteReussie.value != null){
-    showReussite.value = true
+    if (carteReussie.value != null) {
+      showReussite.value = true
     }
   }
 }
 
-// Index global de l'attaque
+// Index global de l'attaque (-1 = aucune attaque active)
 const attackIndex = computed(() => {
   if (
       !pret.value ||
@@ -128,7 +135,7 @@ async function onAttackFinished(correctCard) {
   if (enCours || !pret.value || phase.value !== 'scan') return
   enCours = true
 
-  // On garde la carte réussie et on affiche la popup
+  // On garde la carte réussie
   carteReussie.value = correctCard
 
   // Laisse Vue terminer le rendu en cours avant de changer d'état
@@ -143,13 +150,13 @@ async function onAttackFinished(correctCard) {
     phase.value = 'dialogue'
     enCours = false
   } else {
-
-    // Toutes les attaques du scénario sont terminées
-    dialoguesFinis.value = true
-
+    // Dernière attaque contrée : on arrête le timer
+    // et on joue les dialogues de fin
     timerRef.value?.arreter()
-    await nextTick()
-    finDePartie()
+    currentDialogue.value = 0
+    phase.value = 'fin'
+    showReussite.value = true // popup pour la dernière carte
+    // `enCours` reste à true volontairement (évite un double déclenchement)
   }
 }
 
@@ -169,8 +176,9 @@ provide('attackFinished', onAttackFinished)
     <!-- À 00:00, le Timer envoie "termine" -->
     <Timer ref="timerRef" @termine="finDePartie" />
 
+    <!-- Dialogues d'attaque (phase 'dialogue') et de fin (phase 'fin') -->
     <Dialogue
-        v-if="pret && !dialoguesFinis && phase === 'dialogue'"
+        v-if="pret && !dialoguesFinis && (phase === 'dialogue' || phase === 'fin')"
         class="dialogue-bas"
         :text="dialogues[currentDialogue]"
         @next="nextDialogue"
@@ -184,13 +192,13 @@ provide('attackFinished', onAttackFinished)
         class="rfidReader"
     />
 
-  <!-- Popup "bonne défense" : disparaît toute seule après 10 secondes -->
-  <Popup
-      v-model="showReussite"
-      text-affiche="Vous pouvez mettre de côté la carte : "
-      :variable-necessaire="carteReussie?.name"
-      :time-before-disapearing="10"
-  />
+    <!-- Popup "bonne défense" : disparaît toute seule après 10 secondes -->
+    <Popup
+        v-model="showReussite"
+        text-affiche="Vous pouvez mettre de côté la carte : "
+        :variable-necessaire="carteReussie?.name"
+        :time-before-disapearing="10"
+    />
   </v-img>
 </template>
 
