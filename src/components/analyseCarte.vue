@@ -22,15 +22,9 @@ import { computed, watch } from 'vue'
 import cards from '../JSON/CarteInfo.json'
 
 const props = defineProps({
-  uid: {
-    type: String,
-    default: ''
-  },
-
-  wrongAttempts: {
-    type: Number,
-    default: 0
-  }
+  uid: { type: String, default: '' },
+  scanPulse: { type: Number, default: 0 },
+  wrongAttempts: { type: Number, default: 0 }
 })
 
 const emit = defineEmits(['jouer'])
@@ -45,16 +39,12 @@ const card = computed(() => {
   return infoCodeBarre[props.uid] || cards[props.uid] || null
 })
 
-// --- La carte se joue directement après le scan ---------------------------
-// Dès qu'un uid arrive (ou est déjà présent au montage), on émet "jouer" avec
-// l'uid, que la carte soit reconnue ou non : une carte inconnue scannée pendant
-// un défi doit compter comme une mauvaise défense. Plus besoin de bouton.
+// Se déclenche à chaque scan (même carte rescannée), et une fois au montage
+// si un uid est déjà présent.
 watch(
-    () => props.uid,
-    (uid) => {
-      if (uid) {
-        emit('jouer', uid)
-      }
+    () => props.scanPulse,
+    () => {
+      if (props.uid) emit('jouer', props.uid)
     },
     { immediate: true }
 )
