@@ -5,18 +5,11 @@
 
     <div class="defendre-carte">
       <h3>Attaque en cours : {{ attack.name }}</h3>
-
-      <!--    <p v-if="started" class="debug">  -->
-      <!--      Debug — uid : "{{ uid }}" | attackIndex : {{ attackIndex }} | pris en compte : "{{ currentScanUid }}" | attendu : "{{ attack?.correctUid }}"  -->
-      <!--    </p>  -->
-
-      <button v-if="!started" @click="startChallenge">Commencer le défi</button>
-
       <template v-if="started">
 
         <div v-if="attack" class="attack-box">
           <hr />
-          <p>{{ recapAttaque }}</p>
+          <p><strong>{{ recapAttaque }}</strong></p>
         </div>
 
         <div class="actionPossible">
@@ -301,6 +294,7 @@ const recapAttaque = computed(() => cards[attack.value?.correctUid]?.recap || "A
 .defendre-carte h3 {
   margin-top: 0;
   text-align: center;
+  color : #222222;
 }
 
 /*.debug {
@@ -309,14 +303,6 @@ const recapAttaque = computed(() => cards[attack.value?.correctUid]?.recap || "A
   font-family: monospace;
 }
 */
-button {
-  padding: 0.6rem 1.2rem;
-  font-size: 1rem;
-  cursor: pointer;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  background: #f5f5f5;
-}
 
 button:hover {
   background: #e0e0e0;
@@ -325,6 +311,7 @@ button:hover {
 .attack-box {
   margin-top: 0.8rem;
   margin-bottom: 0.8rem;
+  color : #222222;
 }
 
 .result {
@@ -357,6 +344,6 @@ ul {
 }
 .actionPossible {
   font-style: italic;
-  color: #B2B2B2;
+  color: #6a6a6a;
 }
 </style>
