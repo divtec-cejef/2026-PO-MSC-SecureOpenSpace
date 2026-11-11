@@ -70,7 +70,7 @@ function credit() {
 h1 button.titre {
   text-align: center;
   color: white;
-  background-color: rgba(0, 0, 0, 1);
+  background-color: rgba(0, 0, 0, 0.7);
   display: inline-block;
   padding: 30px 30px;
   border-radius: 5px;
@@ -87,7 +87,7 @@ button {
   color: white;
   cursor: pointer;
   transition: background-color 0.5s ease;
-  background-color: rgb(71 71 71 / 1);
+  background-color: rgb(71 71 71 / 0.75);
 }
 
 button.text-white-text-center-jouer1 {
