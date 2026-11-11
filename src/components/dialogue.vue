@@ -32,7 +32,7 @@ const GLITCH_TAG = "[glitch]"
 
 // Paramètres de vitesse
 const TEXT_SPEED = 60
-const AUTO_NEXT_DELAY = 2000
+const AUTO_NEXT_DELAY = 2500
 
 let currentInterval = null
 let autoNextTimeout = null

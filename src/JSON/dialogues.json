@@ -44,5 +44,9 @@
     "La personne qui a ouvert ce foutu mail a permis au hacker de s’introduire dans la base de données !",
     "Fais quelque chose ! Moi je vais aller protester contre celui qui a mis l’authentification multifacteur !",
     "RÉVOLUTION !!!!!!!!"
+  ],
+  "texteFinPartie": [
+    "Bien joué ! Notre entreprise est maintenant sécuriser comme il se doit !",
+    "Merci d'avoir joué et bonne visite !"
   ]
 }
