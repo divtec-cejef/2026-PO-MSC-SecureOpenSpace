@@ -3,13 +3,19 @@ import Dialogue from "../components/dialogue.vue";
 import RfidReader from "../components/rfidReader.vue";
 import Timer from "../components/timer.vue";
 import Popup from "../components/popUp.vue";
-import { ref, computed, provide, watch, nextTick } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import {ref, computed, provide, watch, nextTick} from 'vue'
+import {useRoute, useRouter} from 'vue-router'
 import dialogueJeu from "../JSON/dialogues.json"
-import { nouvellePartie, terminerPartie } from "../components/partie.js"
+import {nouvellePartie, terminerPartie} from "../components/partie.js"
 import imgSalleAttente from "../img/Salle_attente_TX5.png"
 import imgFondGame from "../img/the_open_space_TX5.png"
-
+import freddyNeutre from "../img/personnage/freddy_X10.png"
+import mariaNeutre from "../img/personnage/Maria_X10.png"
+import freddyQuestion from "../img/personnage/Freddy_se_questionneX10.png"
+import freddyContent from "../img/personnage/fredy_content_X10.png"
+import alexNeutre from "../img/personnage/Alex_petite_bouche_X10.png"
+import gaelleNeutre from "../img/personnage/Gaelle_V1.1_X10.png"
+import sofianeNeutre from "../img/personnage/Sofiane_X10.png"
 const router = useRouter()
 const route = useRoute()
 
@@ -32,9 +38,7 @@ function finDePartie() {
 const toutesLesAttaques = Object.keys(dialogueJeu)
 
 // Séparer les attaques selon le scénario
-const dialogueSets = scenario === 1
-    ? toutesLesAttaques.slice(0, 4)
-    : toutesLesAttaques.slice(4, 8)
+const dialogueSets = scenario === 1 ? toutesLesAttaques.slice(0, 4) : toutesLesAttaques.slice(4, 8)
 
 // Index dans le scénario actuel (0 à 3)
 const currentSetIndex = ref(0)
@@ -86,6 +90,50 @@ const styleFondSalleAttente = computed(() =>
         : {}
 )
 
+const imageFreddy = computed(() => {
+
+      if (phase.value === 'dialogue') {
+        switch (currentSetIndex.value) {
+          case 0:
+            return freddyNeutre
+          case 1:
+            // if (scenario.value > 1) {}
+          default:
+            if (currentDialogue.value === 0) {
+              return freddyContent
+            } else
+              return freddyNeutre
+        }
+      } else
+        return freddyQuestion
+    }
+)
+
+const imagePersoSecondaire = computed(() =>{
+  if (phase.value === 'dialogue') {
+    switch (currentSetIndex.value) {
+      case 0: return sofianeNeutre
+      case 1: if (currentDialogue.value === 0){
+        return sofianeNeutre
+      }else {
+        return gaelleNeutre
+      }
+      case 2:
+        if  (currentDialogue.value !== 0 && scenario === 2)
+          return mariaNeutre
+        return gaelleNeutre
+      case 3: if (currentDialogue.value === 0) {
+        if (scenario === 2)
+        return mariaNeutre
+        else
+          return gaelleNeutre
+      }else {
+        return alexNeutre
+      }
+    }
+  }
+})
+
 // Bloquer le scan pendant les dialogues
 const scanBloque = computed(() =>
     !pret.value ||
@@ -99,8 +147,8 @@ function nextDialogue() {
   } else {
     phase.value = 'scan'
     // La carte de l'attaque précédente peut maintenant être mise de côté
-    if (carteReussie.value != null){
-    showReussite.value = true
+    if (carteReussie.value != null) {
+      showReussite.value = true
     }
   }
 }
@@ -160,6 +208,15 @@ provide('attackFinished', onAttackFinished)
 
 <template>
   <v-img
+      :src="imageFreddy"
+      class="persoPrincip"
+      :style="currentDialogue === 'scan' && '.'"
+  />
+  <v-img
+      :src="imagePersoSecondaire"
+      class="persoSecondaire"
+  />
+  <v-img
       :src="imgFondGame"
       :class="{ 'fond-cache': afficherSalleAttente }"
       :style="styleFondSalleAttente"
@@ -167,7 +224,7 @@ provide('attackFinished', onAttackFinished)
       cover
   >
     <!-- À 00:00, le Timer envoie "termine" -->
-    <Timer ref="timerRef" @termine="finDePartie" />
+    <Timer ref="timerRef" @termine="finDePartie"/>
 
     <Dialogue
         v-if="pret && !dialoguesFinis && phase === 'dialogue'"
@@ -184,13 +241,13 @@ provide('attackFinished', onAttackFinished)
         class="rfidReader"
     />
 
-  <!-- Popup "bonne défense" : disparaît toute seule après 10 secondes -->
-  <Popup
-      v-model="showReussite"
-      text-affiche="Vous pouvez mettre de côté la carte : "
-      :variable-necessaire="carteReussie?.name"
-      :time-before-disapearing="10"
-  />
+    <!-- Popup "bonne défense" : disparaît toute seule après 10 secondes -->
+    <Popup
+        v-model="showReussite"
+        text-affiche="Vous pouvez mettre de côté la carte : "
+        :variable-necessaire="carteReussie?.name"
+        :time-before-disapearing="10"
+    />
   </v-img>
 </template>
 
@@ -214,6 +271,25 @@ p {
   z-index: 1;
 }
 
+.persoPrincip {
+  position: absolute;
+  left: 6%;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  width: 410px;
+  z-index: 10;
+}
+
+.persoSecondaire {
+  position: absolute;
+  left: 75%;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  width: 410px;
+  z-index: 10;
+}
 
 /* Cache the_open_space pour laisser voir la salle d'attente en dessous.
    Le v-img garde toujours the_open_space comme src, donc sa taille ne change pas. */
