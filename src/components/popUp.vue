@@ -55,13 +55,13 @@ onBeforeUnmount(arreterTimer)
 <style scoped>
 .popup {
   position: fixed;
-  right: 0;
-  bottom: 12rem;
+  right: 820px;
+  bottom: 16.480rem;
   z-index: 1000;
   max-width: 280px;
   padding: 1rem;
   border: 1px solid #ddd;
-  border-radius: 8px 0 0 8px;
+  border-radius: 8px;
   font-family: sans-serif;
   background: green;
 }

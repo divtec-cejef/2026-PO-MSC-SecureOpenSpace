@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <div v-if="visible" class="modal-backdrop" @click.self="emit('close')">
+    <div v-if="visible" class="modal-backdrop">
       <div class="fail-popup">
         <div class="fail-popup__icon">⚠️</div>
         <h3 class="fail-popup__title">Résumé des défenses sur l'attaque</h3>
