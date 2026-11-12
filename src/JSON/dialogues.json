@@ -12,7 +12,7 @@
   ],
   "textRansomware": [
     "[glitch]Ouf, on l’a évité de peu !",
-    "[glitch]Bon, la bonne nouvelle c’est, qu’effectivement, l’attaque précédente a été contrée.",
+    "[glitch]Bon, la bonne nouvelle, c’est qu’effectivement, l’attaque précédente a été contrée.",
     "[glitch]La mauvaise c’est qu’elle a été contrée trop tard !",
     "[glitch]Nos données commencent toutes à nous échapper et à être cryptées !"
   ],
@@ -21,7 +21,7 @@
     "Pardon de gâcher l’ambiance mais je crois bien que notre serveur a un problème...",
     "Il faut que vous veniez avant que cela n’empire !"
   ],
-  "textBrutForce": [
+  "textBruteForce": [
     "Salut ! Tu dois sûrement être le nouveau de la cybersécurité !",
     "Tu arrives pile à temps ! Tu vas pouvoir nous aider avec ce petit souci...",
     "Il y a des employés qui se plaignent que leur mot de passe ne fonctionne plus.",
@@ -35,18 +35,18 @@
   ],
   "textVolDeDonnées": [
     "Je n’en reviens pas… Quelqu’un espionnait mes conversations !",
-    "Poussez-moi excusez vous c'est URGENT !",
+    "Poussez-moi excusez vous, c'est URGENT !",
     "J’ai vu une connexion étrange dans les logs de mon site, mais je ne sais pas comment régler le problème !"
   ],
   "textgSQLi": [
     "Merci d'avoir mis cette défense !",
     "On a un GROS souci !",
     "La personne qui a ouvert ce foutu mail a permis au hacker de s’introduire dans la base de données !",
-    "Fais quelque chose ! Moi je vais aller protester contre celui qui a mis l’authentification multifacteur !",
+    "Fais quelque chose ! Moi, je vais aller protester contre celui qui a mis l’authentification multifacteur !",
     "RÉVOLUTION !!!!!!!!"
   ],
   "texteFinPartie": [
-    "Bien joué ! Notre entreprise est maintenant sécuriser comme il se doit !",
+    "Bien joué ! Notre entreprise est maintenant sécurisée comme il se doit !",
     "Merci d'avoir joué et bonne visite !"
   ]
 }
