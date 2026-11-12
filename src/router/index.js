@@ -1,9 +1,9 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHashHistory } from 'vue-router'
 import index from '../page/index.vue'
-import Gameplay from '../page/gameplay.vue'
+import gameplay from '../page/gameplay.vue'
 
 const router = createRouter({
-    history: createWebHistory(),
+    history: createWebHashHistory(import.meta.env.BASE_URL),
     routes: [
         {
             path: '/',
@@ -11,8 +11,8 @@ const router = createRouter({
         },
         {
             path: '/gameplay',
-            alias: ['/Gameplay', '/gamePlay', '/GAMEPLAY', '/gamplay', '/GAMPLAY'],
-            component: Gameplay
+            alias: ['/Gameplay', '/gamePlay', '/GAMEPLAY', '/gamplay', '/GAMPLAY', '/GamePlay', '/GamPlay'],
+            component: gameplay
         },
     ]
 })

@@ -170,5 +170,6 @@ onBeforeUnmount(() => {
 
 .text_passer_attaque {
   margin-top: -20px;
+  color: blue;
 }
 </style>

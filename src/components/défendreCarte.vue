@@ -5,18 +5,11 @@
 
     <div class="defendre-carte">
       <h3>Attaque en cours : {{ attack.name }}</h3>
-
-      <!--    <p v-if="started" class="debug">  -->
-      <!--      Debug — uid : "{{ uid }}" | attackIndex : {{ attackIndex }} | pris en compte : "{{ currentScanUid }}" | attendu : "{{ attack?.correctUid }}"  -->
-      <!--    </p>  -->
-
-      <button v-if="!started" @click="startChallenge">Commencer le défi</button>
-
       <template v-if="started">
 
         <div v-if="attack" class="attack-box">
           <hr />
-          <p>{{ recapAttaque }}</p>
+          <p><strong>{{ recapAttaque }}</strong></p>
         </div>
 
         <div class="actionPossible">
@@ -93,8 +86,8 @@ const props = defineProps({
     default: ''
   },
   scanPulse: {
-    type: String,
-    default: ''
+    type: Number,
+    default: 0
   },
   wrongAttempts: {
     type: Number,
@@ -213,7 +206,7 @@ function resetForScenario() {
   saveState()
 }
 
-function judgeScan(scannedUid, wrongBase) {
+function judgeScan(scannedUid) {
   if (!scannedUid || !attack.value) return
   currentScanUid.value = scannedUid
   const wasCorrect = scannedUid === attack.value.correctUid
@@ -229,7 +222,6 @@ function judgeScan(scannedUid, wrongBase) {
   }
 
   // Garde la défense dans le log de la pop up finale, et prévient le parent.
-  defensesLog.value.push(entry)
   onLogDefense(entry)
 
   if (wasCorrect) {
@@ -237,25 +229,18 @@ function judgeScan(scannedUid, wrongBase) {
     forgetState()
     attackFinished(correctCard)
   } else {
-    wrongAttempts.value = wrongBase + 1
+    wrongAttempts.value = wrongAttempts.value + 1
     saveState()
   }
 }
 
 onMounted(() => {
-  let wrongBase = props.wrongAttempts
-
   if (saved?.attackIndex !== attackIndex.value) {
     resetForScenario()
-    wrongBase = 0
   }
 
   if (props.autoStart && !started.value) {
     startChallenge()
-  }
-
-  if (props.autoStart || started.value) {
-    judgeScan(props.uid, wrongBase)
   }
 })
 
@@ -271,9 +256,13 @@ watch(attackIndex, (i, oldI) => {
   }
 })
 
-watch(() => props.uid, (newUid) => {
-  if (props.autoStart || started.value) {
-    judgeScan(newUid, props.wrongAttempts)
+watch(() => props.scanPulse, (newPulse, oldPulse) => {
+  if (
+      newPulse !== oldPulse &&
+      (props.autoStart || started.value)
+  ) {
+    console.log('Scan reçu :', props.uid, 'Pulse :', newPulse)
+    judgeScan(props.uid)
   }
 })
 
@@ -305,22 +294,15 @@ const recapAttaque = computed(() => cards[attack.value?.correctUid]?.recap || "A
 .defendre-carte h3 {
   margin-top: 0;
   text-align: center;
+  color : #222222;
 }
 
-.debug {
+/*.debug {
   font-size: 0.8rem;
   color: gray;
   font-family: monospace;
 }
-
-button {
-  padding: 0.6rem 1.2rem;
-  font-size: 1rem;
-  cursor: pointer;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  background: #f5f5f5;
-}
+*/
 
 button:hover {
   background: #e0e0e0;
@@ -329,6 +311,7 @@ button:hover {
 .attack-box {
   margin-top: 0.8rem;
   margin-bottom: 0.8rem;
+  color : #222222;
 }
 
 .result {
@@ -337,11 +320,11 @@ button:hover {
   border-radius: 6px;
 }
 
-.result--success {
+/*.result--success {
   background: #eafbea;
   border: 1px solid #b6e6b6;
 }
-
+*/
 .result--error {
   background: #fdf3ea;
   border: 1px solid #e6cfb6;
@@ -361,6 +344,6 @@ ul {
 }
 .actionPossible {
   font-style: italic;
-  color: #B2B2B2;
+  color: #6a6a6a;
 }
 </style>
