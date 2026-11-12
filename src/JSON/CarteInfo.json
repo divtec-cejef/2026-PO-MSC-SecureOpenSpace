@@ -2,7 +2,7 @@
   "43429fa605b85": {
     "name": "Vérification des messages",
     "counters": "Phishing",
-    "info": "Cette carte permet de contrer l'attaque Fishing. Cette attaque est principalement centrée sur les mails.",
+    "info": "Cette carte permet de vérifier scrupuleusement les messages reçu afin de détecter si celui-ci contient des données malveillantes.",
     "hint": "Il faut toujours vérifier le contenu des mails.",
     "codeBarre": "2458854671255",
     "recap": "Une personne du secrétariat a cliqué sur un lien d'un mail mais son compte a été piraté."
@@ -26,7 +26,7 @@
   "43c29fa605b85": {
     "name": "Limitation de requêtes",
     "counters": "DDoS",
-    "info": "Cette carte permet de contrer l'attaque DDoS. Cette attaque envoie des requêtes sans interruption, ce qui peut perturber le trafic.",
+    "info": "Cette carte permet de limiter le nombre de requête possible à la minute pour une adresse IP.",
     "hint": "Ma commande à du mal à s'envoyer...",
     "codeBarre": "5874465248919",
     "recap": "Le serveur a un problème."
