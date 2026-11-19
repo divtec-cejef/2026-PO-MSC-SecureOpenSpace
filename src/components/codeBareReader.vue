@@ -1,9 +1,9 @@
 <template>
   <Teleport to="body">
     <Transition name="popup">
-      <div v-if="visible" class="overlay" @click.self="closePopup">
+      <div v-if="visible" class="overlay">
         <div class="popup" role="dialog" aria-modal="true">
-          <button class="fermer" @click="closePopup" aria-label="Fermer">×</button>
+<!--          <button class="fermer" @click="closePopup" aria-label="Fermer">×</button>-->
 
           <div v-if="card" class="carte" :key="scannedCode">
             <h2><strong>{{ card.name }}</strong></h2>
@@ -135,7 +135,6 @@ h3, h4 {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -145,10 +144,11 @@ h3, h4 {
 
 .popup {
   position: relative;
+  margin-top: 450px;
   background: #fff;
   color: #222;
   width: 100%;
-  max-width: 600px;
+  max-width: 500px;
   max-height: 900vh;
   overflow-y: auto;
   border-radius: 12px;

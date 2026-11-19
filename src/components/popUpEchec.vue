@@ -1,12 +1,9 @@
 <template>
   <Teleport to="body">
-    <div v-if="visible" class="modal-backdrop" @click.self="emit('close')">
+    <div v-if="visible" class="modal-backdrop">
       <div class="fail-popup">
         <div class="fail-popup__icon">⚠️</div>
         <h3 class="fail-popup__title">Résumé des défenses sur l'attaque</h3>
-        <h4 class="defCorrect"> Défense correct : <i>{{cardAnswer}}</i></h4>
-        <h4 class="text_passer_attaque">Poser la défense correcte pour continuer.</h4>
-
         <ul class="fail-popup__list">
           <li
               v-for="(entry, index) in errors"
@@ -20,6 +17,8 @@
             </div>
           </li>
         </ul>
+        <h4 class="defCorrect"> ✅ Défense correct : <i>{{cardAnswer}}</i></h4>
+        <h4 class="text_passer_attaque">▶️ Poser la défense correcte pour continuer.</h4>
       </div>
     </div>
   </Teleport>
@@ -38,7 +37,7 @@ const props = defineProps({
 })
 
 // Émis quand l'utilisateur ferme la pop-up (croix ou clic en dehors)
-const emit = defineEmits(['close'])
+// const emit = defineEmits(['close'])
 
 // Tant que la pop-up est ouverte, on bloque le défilement de la page derrière :
 // c'est ce qui fait apparaître la barre de défilement à droite de l'écran.
@@ -164,12 +163,12 @@ onBeforeUnmount(() => {
 }
 
 .defCorrect {
-  margin-top: 0;
+  margin-top: 10px;
   color: #00BF00;
 }
 
 .text_passer_attaque {
-  margin-top: -20px;
-  color: blue;
+  margin-top: 0;
+  color: black;
 }
 </style>
