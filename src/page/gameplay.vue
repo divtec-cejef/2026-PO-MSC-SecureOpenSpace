@@ -16,6 +16,8 @@ import freddyContent from "../img/personnage/fredy_content_X10.png"
 import alexNeutre from "../img/personnage/Alex_petite_bouche_X10.png"
 import gaelleNeutre from "../img/personnage/Gaelle_V1.1_X10.png"
 import sofianeNeutre from "../img/personnage/Sofiane_X10.png"
+import alexMolotov from "../img/personnage/alex_molotov_X10.png"
+
 const router = useRouter()
 const route = useRoute()
 
@@ -96,21 +98,27 @@ const styleFondSalleAttente = computed(() =>
 
 const imageFreddy = computed(() => {
 
-      if (phase.value === 'dialogue') {
-        switch (currentSetIndex.value) {
-          case 0:
-            return freddyNeutre
-          case 1:
-            // if (scenario.value > 1) {}
-          default:
-            if (currentDialogue.value === 0) {
-              return freddyContent
-            } else
-              return freddyNeutre
-        }
-      } else
-        return freddyQuestion
-    }
+      // if (phase.value === 'dialogue') {
+      //   switch (currentSetIndex.value) {
+      //     case 0:
+      //       return freddyNeutre
+      //     case 1:
+      //       // if (scenario.value > 1) {}
+      //     default:
+      //       if (currentDialogue.value === 0) {
+      //         return freddyContent
+      //       } else
+      //         return freddyNeutre
+      //   }
+      // } else if (currentSetIndex.value === 4){
+      //   // return freddyContent
+      // }
+      if (phase.value !== 'dialogue') {
+        if (phase.value === 'fin')
+          return freddyContent
+        else
+          return freddyQuestion
+      }}
 )
 
 const imagePersoSecondaire = computed(() =>{
@@ -132,7 +140,9 @@ const imagePersoSecondaire = computed(() =>{
         else
           return gaelleNeutre
       }else {
-        return alexNeutre
+        if (currentDialogue.value < 3)
+          return alexNeutre
+        return alexMolotov
       }
     }
   }
