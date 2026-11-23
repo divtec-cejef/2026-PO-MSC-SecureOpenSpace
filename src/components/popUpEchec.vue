@@ -17,7 +17,7 @@
             </div>
           </li>
         </ul>
-        <h4 class="defCorrect"> ✅ Défense correct : <i>{{cardAnswer}}</i></h4>
+        <h4> ✅ Défense correct : <i class="defCorrect">{{cardAnswer}}</i></h4>
         <h4 class="text_passer_attaque">▶️ Poser la défense correcte pour continuer.</h4>
       </div>
     </div>
@@ -169,6 +169,10 @@ onBeforeUnmount(() => {
 
 .text_passer_attaque {
   margin-top: 0;
+  color: black;
+}
+
+h4{
   color: black;
 }
 </style>

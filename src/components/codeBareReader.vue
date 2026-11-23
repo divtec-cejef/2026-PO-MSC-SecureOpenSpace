@@ -144,7 +144,7 @@ h3, h4 {
 
 .popup {
   position: relative;
-  margin-top: 450px;
+  margin: 174px 100px auto auto;
   background: #fff;
   color: #222;
   width: 100%;
