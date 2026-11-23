@@ -52,9 +52,9 @@ function credit() {
         Scénario 2
       </button>
 
-      <button class="text-white-text-center-credits" @click="credit">
-        Crédit
-      </button>
+<!--      <button class="text-white-text-center-credits" @click="credit">-->
+<!--        Crédit-->
+<!--      </button>-->
     </div>
 
     <!-- Résumé de fin de partie : impossible à fermer pendant les premières secondes -->
@@ -72,14 +72,15 @@ h1 button.titre {
   color: white;
   background-color: rgba(0, 0, 0, 0.7);
   display: inline-block;
-  padding: 30px 30px;
+  padding: 35px 30px 65px 30px;
   border-radius: 5px;
-  margin: 100px auto 0;
+  margin: 150px auto 0;
   pointer-events: none;
+  font-size: 100px;
 }
 
 button {
-  font-size: 50px;
+  font-size: 95px;
   text-align: center;
   padding: 20px 100px;
   border: none;
@@ -91,20 +92,22 @@ button {
 }
 
 button.text-white-text-center-jouer1 {
-  margin-bottom: 25px;
-  margin-top: 150px;
-  padding: 20px 48px;
+  margin-bottom: 65px;
+  margin-top: 155px;
+  padding: 40px 68px;
+  background-color: rgb(0 0 71 / 0.85);
 }
 
 button.text-white-text-center-jouer2 {
   margin-bottom: 25px;
-  padding: 20px 48px;
+  padding: 40px 68px;
+  background-color: rgb(71 0 71 / 0.85);
 }
-
+/*
 button.text-white-text-center-credits {
   margin-bottom: 25px;
 }
-
+*/
 button.text-white-text-center-jouer1:hover,
 button.text-white-text-center-jouer2:hover,
 button.text-white-text-center-credits:hover {
