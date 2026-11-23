@@ -282,7 +282,7 @@ const recapAttaque = computed(() => cards[attack.value?.correctUid]?.recap || "A
 <style scoped>
 .defendre-carte {
   max-width: 500px;
-  margin: 35% auto 0;
+  margin: 20% 10px auto 0;
   padding: 0.8rem;
   background: #fbeaea;
   border: 1px solid #e6b6b6;
