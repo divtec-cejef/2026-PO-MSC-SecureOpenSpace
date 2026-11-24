@@ -41,7 +41,7 @@
   },
   "4182afa605b85": {
     "name": "Connexion sécurisé (HTTPS/VPN)",
-    "counters": "Man-int-the-Middle",
+    "counters": "Man-in-the-Middle",
     "info": "Cette carte permet de sécuriser les connexions et les échanges de données.",
     "hint": "Le parefeu bloque ce site.",
     "codeBarre": "1946753214860",
