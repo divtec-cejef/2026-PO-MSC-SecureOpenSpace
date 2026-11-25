@@ -7,8 +7,8 @@ import {ref, computed, provide, watch, nextTick} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import dialogueJeu from "../JSON/dialogues.json"
 import {nouvellePartie, terminerPartie} from "../components/partie.js"
-import imgSalleAttente from "../img/Salle_attente_TX5.png"
-import imgFondGame from "../img/the_open_space_TX5.png"
+import imgSalleAttente from "../img/imageFond/Salle_attente_TX5.png"
+import imgFondGame from "../img/imageFond/the_open_space_TX5.png"
 import freddyNeutre from "../img/personnage/freddy_X10.png"
 import mariaNeutre from "../img/personnage/Maria_X10.png"
 import freddyQuestion from "../img/personnage/Freddy_se_questionneX10.png"
