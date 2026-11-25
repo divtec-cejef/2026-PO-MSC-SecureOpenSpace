@@ -10,14 +10,6 @@
 
     <!-- Les composants enfants -->
     <div v-if="mode === 'info'">
-      <AnalyseCarte
-          :uid="lastUid"
-          :scan-pulse="scanPulse"
-          :wrong-attempts="wrongAttempts"
-          :open-detail-pulse="openDetailPulse"
-          :source="lastScanSource"
-          @jouer="chooseDefendre"
-      />
     </div>
     <div v-else-if="mode === 'defendre'">
       <DefendreCarte
@@ -43,7 +35,6 @@
 
 <script setup>
 import {ref, onMounted, onBeforeUnmount, nextTick, watch} from 'vue'
-import AnalyseCarte from "./analyseCarte.vue"
 import DefendreCarte from "./défendreCarte.vue"
 import CodeBareReader from "./codeBareReader.vue"
 
