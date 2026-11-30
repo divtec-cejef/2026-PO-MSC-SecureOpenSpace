@@ -77,13 +77,17 @@ Schémas, photos et code de l'Arduino : page [Architecture](https://github.com/d
  
 ```text
 src/
-├── main.js          # Point d'entrée
-├── App.vue          # <router-view />
+├── asset/           # Police d'écriture et image de Vuetify
 ├── components/      # Composants du jeu (timer, dialogue, lecteurs, pop-ups…)
+├── img/             # Images du jeu (fond, personnages, zone de texte…)
 ├── JSON/            # Cartes, détails des cartes, dialogues
 ├── page/            # Accueil et page de jeu
+├── pdf/             # Manuel du démarage du jeu
 ├── router/          # Routes
-└── stores/          # Store Pinia (RFID)
+├──stores/           # Store Pinia (RFID)
+├── App.vue          # <router-view />
+└── main.js          # Point d'entrée
+
 ```
  
 ---
@@ -96,6 +100,8 @@ src/
 | [Documentation](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Code) | Fonctionnement du code, composants, JSON |
 | [Architecture](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Architecture) | Architecture du projet |
 | [Connexion](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Connexion-avec-le-mat%C3%A9riel) | Matériel, branchements, code Arduino |
+| [GitHub page](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Mise-en-place-de-la-GitHub-Page) | Mise en place du GitHub page |
+| [Scénario](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Mise-en-place-de-la-GitHub-Page) | Solution du scénario |
  
 ---
  
