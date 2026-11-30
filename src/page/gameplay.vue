@@ -96,6 +96,7 @@ const styleFondSalleAttente = computed(() =>
         : {}
 )
 
+//affiche freddy quand une attaque se déroule
 const imageFreddy = computed(() => {
 
       // if (phase.value === 'dialogue') {
@@ -121,6 +122,7 @@ const imageFreddy = computed(() => {
       }}
 )
 
+// calcul le perso à afficher pendant le dialogue
 const imagePersoSecondaire = computed(() =>{
   if (phase.value === 'dialogue') {
     switch (currentSetIndex.value) {
