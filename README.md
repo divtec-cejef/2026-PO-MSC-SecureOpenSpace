@@ -102,7 +102,7 @@ src/
 | [Connexion](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Connexion-avec-le-mat%C3%A9riel) | Matériel, branchements, code Arduino |
 | [GitHub page](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Mise-en-place-de-la-GitHub-Page) | Mise en place du GitHub page |
 | [Scénario](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Mise-en-place-de-la-GitHub-Page) | Solution du scénario |
-| [Stand](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Mise-en-place-du-stand) | Mettre en place du stand |
+| [Stand](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Mise-en-place-du-stand) | Mettre en place le stand |
  
 ---
  
