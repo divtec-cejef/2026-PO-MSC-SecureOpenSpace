@@ -94,7 +94,8 @@ src/
 |---|---|
 | [Installation](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Installation-de-l'environnementde-de-travail) | Installer, lancer et déployer le projet |
 | [Documentation](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Code) | Fonctionnement du code, composants, JSON |
-| [Architecture](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Architecture) | Matériel, branchements, code Arduino |
+| [Architecture](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Architecture) | Architecture du projet |
+| [Connexion](https://github.com/divtec-cejef/2026-PO-MSC-SecureOpenSpace/wiki/Connexion-avec-le-mat%C3%A9riel) | Matériel, branchements, code Arduino |
  
 ---
  
