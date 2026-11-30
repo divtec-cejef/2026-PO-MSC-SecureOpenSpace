@@ -9,9 +9,7 @@
     <!--    </div>-->
 
     <!-- Les composants enfants -->
-    <div v-if="mode === 'info'">
-    </div>
-    <div v-else-if="mode === 'defendre'">
+    <div v-if="mode === 'defendre'">
       <DefendreCarte
           :uid="lastUid"
           :scan-pulse="scanPulse"
